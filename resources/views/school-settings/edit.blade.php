@@ -5,8 +5,8 @@
 <div class="container py-2" style="max-width:720px">
 
     <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="apple-stat-icon mb-0" style="background:var(--apple-blue-subtle); color:var(--apple-blue);">
-            ⚙️
+        <div class="ios-squircle ios-tile-blue" style="width:46px;height:46px;">
+            <x-ios-icon name="gear" size="24" />
         </div>
         <div>
             <h2 class="mb-0 fw-bold">Pengaturan Sekolah</h2>
@@ -47,7 +47,7 @@
 
                 @if($setting->school_logo)
                 <div class="glass-well p-3 mb-3 d-flex align-items-center gap-3">
-                    <img src="{{ Storage::url($setting->school_logo) }}"
+                    <img src="{{ $setting->logo_url }}"
                          alt="Logo Sekolah"
                          style="height:60px;width:60px;object-fit:contain;border-radius:12px;background:#fff;padding:4px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 4px 12px rgba(0,0,0,0.06);">
                     <div>
@@ -63,9 +63,9 @@
 
                 <input type="file" name="school_logo" id="school_logo"
                        class="form-control @error('school_logo') is-invalid @enderror"
-                       accept="image/png,image/jpeg,image/svg+xml"
+                       accept="image/png,image/jpeg,image/svg+xml,image/webp"
                        onchange="previewLogo(this)">
-                <small class="text-secondary mt-1 d-block">Format: PNG, JPG, SVG. Maks 2MB. Disarankan rasio 1:1.</small>
+                <small class="text-secondary mt-1 d-block">Format: PNG, JPG, SVG, WEBP. Maks 2MB. Disarankan rasio 1:1.</small>
                 @error('school_logo')
                     <div class="invalid-feedback d-block">{{ $message }}</div>
                 @enderror
@@ -95,7 +95,7 @@
                                         padding:5px 8px 4px;display:flex;align-items:center;gap:6px;flex-shrink:0">
                                 <div id="preview-logo-wrap" style="{{ $setting->school_logo ? '' : 'display:none' }}">
                                     <img id="preview-logo-img"
-                                         src="{{ $setting->school_logo ? Storage::url($setting->school_logo) : '' }}"
+                                         src="{{ $setting->logo_url ?? '' }}"
                                          style="height:20px;width:20px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,.2);padding:2px"
                                          alt="">
                                 </div>

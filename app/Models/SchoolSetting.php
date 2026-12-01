@@ -43,6 +43,6 @@ class SchoolSetting extends Model
             return null;
         }
 
-        return '/storage/' . ltrim($this->school_logo, '/');
+        return '/media/' . ltrim($this->school_logo, '/');
     }
 }

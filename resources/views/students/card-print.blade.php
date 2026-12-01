@@ -330,7 +330,7 @@
                 {{-- Header --}}
                 <div class="c-header">
                     @if($setting->school_logo)
-                        <img src="{{ Storage::url($setting->school_logo) }}" class="c-logo" alt="Logo">
+                        <img src="{{ $setting->logo_url }}" class="c-logo" alt="Logo">
                     @else
                         <div class="c-logo-placeholder">🏫</div>
                     @endif

@@ -123,13 +123,31 @@ Route::get('/hpanel-setup', function (\Illuminate\Http\Request $request) {
     $action = $request->query('action', 'all');
     $results = [];
 
-    // 1. Buat symbolic link storage
+    // 1. Buat symbolic link storage (bersihkan broken symlink / folder kosong bawaan ZIP)
     if ($action === 'all' || $action === 'storage') {
         try {
+            $publicStorageDir = storage_path('app/public');
+            if (!is_dir($publicStorageDir)) {
+                @mkdir($publicStorageDir, 0755, true);
+            }
+            if (!is_dir($publicStorageDir . '/school')) {
+                @mkdir($publicStorageDir . '/school', 0755, true);
+            }
+
+            $linkPath = public_path('storage');
+            if (is_link($linkPath) && !file_exists($linkPath)) {
+                @unlink($linkPath);
+            } elseif (is_dir($linkPath) && !is_link($linkPath)) {
+                $items = @scandir($linkPath);
+                if ($items !== false && count($items) <= 2) {
+                    @rmdir($linkPath);
+                }
+            }
+
             \Illuminate\Support\Facades\Artisan::call('storage:link');
             $results['storage:link'] = trim(\Illuminate\Support\Facades\Artisan::output()) ?: 'Storage link berhasil dibuat.';
         } catch (\Throwable $e) {
-            $results['storage:link'] = 'Catatan: ' . $e->getMessage();
+            $results['storage:link'] = 'Fallback route aktif (symlink dilewati): ' . $e->getMessage();
         }
     }
 
@@ -162,3 +180,13 @@ Route::get('/hpanel-setup', function (\Illuminate\Http\Request $request) {
         'details' => $results,
     ]);
 });
+
+// Penyajian file media publik (logo sekolah, gambar soal) tanpa bergantung pada symlink
+Route::get('/media/{path}', [SchoolSettingController::class, 'serveMedia'])
+    ->where('path', '.*')
+    ->name('media.serve');
+
+// Fallback /storage/{path} untuk shared hosting / hPanel apabila symlink public/storage gagal atau diblokir
+Route::get('/storage/{path}', [SchoolSettingController::class, 'serveMedia'])
+    ->where('path', '.*')
+    ->name('storage.serve');
