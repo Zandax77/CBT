@@ -14,11 +14,12 @@
     <meta name="student-user" content="{{ auth()->user()->username ?? auth()->user()->name ?? '' }}">
 
     {{-- PWA Manifest & Icons (Android & iOS) --}}
-    <link rel="manifest" href="/manifest.json">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png">
-    <link rel="apple-touch-startup-image" href="/icons/icon-512.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.json?v=3">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png?v=3">
+    <link rel="apple-touch-startup-image" href="/icons/icon-512.png?v=3">
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3">
 
     <title>@yield('title', $school->school_name ?: 'CBT Sekolah')</title>
 

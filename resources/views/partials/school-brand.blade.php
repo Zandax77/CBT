@@ -10,8 +10,6 @@
     class="school-brand {{ $brandClass ?? '' }}"
     title="{{ $schoolName }}"
 >
-    @if($logoUrl)
-        <img src="{{ $logoUrl }}" alt="{{ $schoolName }}" class="school-logo">
-    @endif
+    <img src="{{ $logoUrl ?: '/icons/icon-192.png?v=3' }}" alt="{{ $schoolName }}" class="school-logo">
     <span class="school-name">{{ $schoolName }}</span>
 </{{ $tag }}>

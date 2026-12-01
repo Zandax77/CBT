@@ -14,9 +14,10 @@
                              style="height:64px; width:64px; object-fit:contain; border-radius:10px;">
                     </div>
                 @else
-                    <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-4 mb-3 text-white"
-                         style="width:68px; height:68px; font-size:2rem; background: linear-gradient(135deg, #0a84ff, #0071e3); box-shadow: 0 8px 24px rgba(0,113,227,0.35);">
-                        🎓
+                    <div class="d-inline-flex p-2 rounded-4 mb-3"
+                         style="background: rgba(255,255,255,0.95); box-shadow: 0 8px 24px rgba(0,113,227,0.18), inset 0 1px 1px #fff; border: 1px solid rgba(255,255,255,0.95);">
+                        <img src="/icons/icon-192.png?v=3" alt="Logo CBT"
+                             style="height:64px; width:64px; object-fit:contain; border-radius:10px;">
                     </div>
                 @endif
                 

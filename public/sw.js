@@ -1,12 +1,13 @@
 // CBT ExamBro Service Worker — PWA & Offline Resilience
-const CACHE_NAME = 'cbt-exambro-v2';
+const CACHE_NAME = 'cbt-exambro-v3';
 
 const PRECACHE_ASSETS = [
     '/offline.html',
-    '/manifest.json',
+    '/manifest.json?v=3',
     '/css/liquid-glass.css',
-    '/icons/icon-192.png',
-    '/icons/icon-512.png',
+    '/icons/icon-192.png?v=3',
+    '/icons/icon-512.png?v=3',
+    '/favicon.png?v=3',
     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'
 ];

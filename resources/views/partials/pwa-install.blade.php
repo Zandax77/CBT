@@ -3,12 +3,8 @@
 {{-- Floating Install Banner on Mobile (Discreet, Apple Glass Styled) --}}
 <div id="pwaInstallBanner" class="pwa-install-banner d-none" aria-hidden="true">
     <div class="d-flex align-items-center gap-2 gap-sm-3 w-100 min-w-0">
-        <div class="pwa-app-icon">
-            @if($school->logo_url)
-                <img src="{{ $school->logo_url }}" alt="App Icon" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
-            @else
-                <x-ios-icon name="graduationcap" size="22" />
-            @endif
+        <div class="pwa-app-icon" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.06);">
+            <img src="{{ $school->logo_url ?: '/icons/icon-192.png?v=3' }}" alt="App Icon" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
         </div>
         <div class="flex-grow-1 min-w-0" style="min-width: 0; overflow: hidden;">
             <div class="fw-bold text-dark text-truncate" style="font-size: 0.88rem; line-height: 1.25;">

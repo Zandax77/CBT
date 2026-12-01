@@ -13,10 +13,11 @@
     <meta name="apple-mobile-web-app-title" content="{{ $school->school_name ?: 'CBT Sekolah' }}">
     <meta name="mobile-web-app-capable" content="yes">
 
-    <link rel="manifest" href="/manifest.json">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="manifest" href="/manifest.json?v=3">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png?v=3">
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=3">
     
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
