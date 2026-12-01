@@ -85,66 +85,69 @@
                 <div class="form-label mb-3">
                     Pratinjau Kartu Siswa
                 </div>
-                <div style="transform-origin:top left;transform:scale(1.5);width:86mm;height:54mm;
-                            border-radius:12px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.12);
-                            display:flex;flex-direction:column;background:#fff;border:1px solid rgba(0,0,0,.08);
-                            margin-bottom:45px">
-                    {{-- Header --}}
-                    <div style="background:linear-gradient(135deg,#0071e3,#005bb5);
-                                padding:5px 8px 4px;display:flex;align-items:center;gap:6px;flex-shrink:0">
-                        <div id="preview-logo-wrap" style="{{ $setting->school_logo ? '' : 'display:none' }}">
-                            <img id="preview-logo-img"
-                                 src="{{ $setting->school_logo ? Storage::url($setting->school_logo) : '' }}"
-                                 style="height:20px;width:20px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,.2);padding:2px"
-                                 alt="">
-                        </div>
-                        <div>
-                            <div id="preview-school-name"
-                                 style="font-size:7px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;line-height:1.2">
-                                {{ $setting->school_name }}
+                <div class="card-preview-scroll-wrapper" style="width: 100%; overflow-x: auto; padding-bottom: 10px; -webkit-overflow-scrolling: touch;">
+                    <div style="min-width: 460px; padding: 4px 2px 45px 2px;">
+                        <div style="transform-origin:top left;transform:scale(1.35);width:86mm;height:54mm;
+                                    border-radius:12px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.12);
+                                    display:flex;flex-direction:column;background:#fff;border:1px solid rgba(0,0,0,.08);">
+                            {{-- Header --}}
+                            <div style="background:linear-gradient(135deg,#0071e3,#005bb5);
+                                        padding:5px 8px 4px;display:flex;align-items:center;gap:6px;flex-shrink:0">
+                                <div id="preview-logo-wrap" style="{{ $setting->school_logo ? '' : 'display:none' }}">
+                                    <img id="preview-logo-img"
+                                         src="{{ $setting->school_logo ? Storage::url($setting->school_logo) : '' }}"
+                                         style="height:20px;width:20px;object-fit:contain;border-radius:4px;background:rgba(255,255,255,.2);padding:2px"
+                                         alt="">
+                                </div>
+                                <div>
+                                    <div id="preview-school-name"
+                                         style="font-size:7px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;line-height:1.2">
+                                        {{ $setting->school_name }}
+                                    </div>
+                                    <div id="preview-school-address"
+                                         style="font-size:5.5px;color:rgba(255,255,255,.8);line-height:1.2;margin-top:1px">
+                                        {{ $setting->school_address ?? '' }}
+                                    </div>
+                                    <div style="font-size:5.5px;color:rgba(255,255,255,.7);margin-top:1px;font-style:italic">
+                                        Kartu Identitas Siswa
+                                    </div>
+                                </div>
                             </div>
-                            <div id="preview-school-address"
-                                 style="font-size:5.5px;color:rgba(255,255,255,.8);line-height:1.2;margin-top:1px">
-                                {{ $setting->school_address ?? '' }}
+                            {{-- Body --}}
+                            <div style="flex:1;padding:5px 8px;display:flex;gap:7px;align-items:stretch">
+                                {{-- Left: avatar --}}
+                                <div style="width:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+                                    <div style="width:28px;height:28px;background:#e0e7ff;border-radius:50%;
+                                                display:flex;align-items:center;justify-content:center;
+                                                font-size:12px">👤</div>
+                                </div>
+                                {{-- Right: info --}}
+                                <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px">
+                                    <div style="font-size:9px;font-weight:700;color:#0071e3;line-height:1.2">Nama Siswa</div>
+                                    <div style="font-size:6px;color:#64748b">Kelas XI RPL 1</div>
+                                    <div style="background:#eff6ff;border-radius:4px;padding:3px 5px;display:flex;flex-direction:column;gap:2px;margin-top:2px">
+                                        <div style="display:flex;gap:4px;font-size:6px">
+                                            <span style="color:#64748b;width:36px;flex-shrink:0">No. Induk</span>
+                                            <span style="color:#64748b">:</span>
+                                            <span style="color:#0071e3;font-weight:700">2026001</span>
+                                        </div>
+                                        <div style="display:flex;gap:4px;font-size:6px">
+                                            <span style="color:#64748b;width:36px;flex-shrink:0">Username</span>
+                                            <span style="color:#64748b">:</span>
+                                            <span style="color:#0071e3;font-weight:700">siswa2026</span>
+                                        </div>
+                                        <div style="display:flex;gap:4px;font-size:6px">
+                                            <span style="color:#64748b;width:36px;flex-shrink:0">Password</span>
+                                            <span style="color:#64748b">:</span>
+                                            <span style="color:#ff3b30;font-weight:700;letter-spacing:.5px">••••••••</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div style="font-size:5.5px;color:rgba(255,255,255,.7);margin-top:1px;font-style:italic">
-                                Kartu Identitas Siswa
-                            </div>
+                            {{-- Footer --}}
+                            <div style="height:3px;background:linear-gradient(90deg,#0071e3,#5856d6);flex-shrink:0"></div>
                         </div>
                     </div>
-                    {{-- Body --}}
-                    <div style="flex:1;padding:5px 8px;display:flex;gap:7px;align-items:stretch">
-                        {{-- Left: avatar --}}
-                        <div style="width:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
-                            <div style="width:28px;height:28px;background:#e0e7ff;border-radius:50%;
-                                        display:flex;align-items:center;justify-content:center;
-                                        font-size:12px">👤</div>
-                        </div>
-                        {{-- Right: info --}}
-                        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px">
-                            <div style="font-size:9px;font-weight:700;color:#0071e3;line-height:1.2">Nama Siswa</div>
-                            <div style="font-size:6px;color:#64748b">Kelas XI RPL 1</div>
-                            <div style="background:#eff6ff;border-radius:4px;padding:3px 5px;display:flex;flex-direction:column;gap:2px;margin-top:2px">
-                                <div style="display:flex;gap:4px;font-size:6px">
-                                    <span style="color:#64748b;width:36px;flex-shrink:0">No. Induk</span>
-                                    <span style="color:#64748b">:</span>
-                                    <span style="color:#0071e3;font-weight:700">2026001</span>
-                                </div>
-                                <div style="display:flex;gap:4px;font-size:6px">
-                                    <span style="color:#64748b;width:36px;flex-shrink:0">Username</span>
-                                    <span style="color:#64748b">:</span>
-                                    <span style="color:#0071e3;font-weight:700">siswa2026</span>
-                                </div>
-                                <div style="display:flex;gap:4px;font-size:6px">
-                                    <span style="color:#64748b;width:36px;flex-shrink:0">Password</span>
-                                    <span style="color:#64748b">:</span>
-                                    <span style="color:#ff3b30;font-weight:700;letter-spacing:.5px">••••••••</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {{-- Footer --}}
-                    <div style="height:3px;background:linear-gradient(90deg,#0071e3,#5856d6);flex-shrink:0"></div>
                 </div>
             </div>
 

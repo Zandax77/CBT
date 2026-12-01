@@ -7,8 +7,8 @@
         <h2 class="mb-0 fw-bold">Hasil Ujian Saya</h2>
         <p class="text-secondary small mb-0">Riwayat pengerjaan dan perolehan skor ujian yang telah dirilis guru</p>
     </div>
-    <a href="{{ route('attempts.index') }}" class="btn btn-secondary">
-        <span>✍️</span> Daftar Ujian
+    <a href="{{ route('attempts.index') }}" class="btn btn-secondary" title="Daftar Ujian">
+        <x-ios-icon name="exam-start" size="17" /> <span>Ujian</span>
     </a>
 </div>
 
@@ -39,22 +39,24 @@
                                 {{ number_format($a->score, 2) }}
                             </span>
                         @else
-                            <span class="badge bg-secondary">
-                                <span>🔒</span> Belum Dirilis
+                            <span class="badge bg-secondary d-inline-flex align-items-center gap-1">
+                                <x-ios-icon name="key" size="12" /> Belum Dirilis
                             </span>
                         @endif
                     </td>
                     <td class="text-center">
-                        <span class="badge bg-success">
-                            <span>✓</span> Selesai
+                        <span class="badge bg-success d-inline-flex align-items-center gap-1">
+                            <x-ios-icon name="check" size="12" /> Selesai
                         </span>
                     </td>
                 </tr>
                 @empty
                 <tr>
                     <td colspan="4" class="text-center text-muted py-5">
-                        <div style="font-size:3rem;">🎯</div>
-                        <h6 class="fw-bold mt-3 text-dark">Belum Ada Hasil Ujian</h6>
+                        <div class="ios-squircle ios-tile-orange mx-auto mb-3" style="width:56px;height:56px;">
+                            <x-ios-icon name="trophy" size="28" />
+                        </div>
+                        <h6 class="fw-bold mt-2 text-dark">Belum Ada Hasil Ujian</h6>
                         <p class="text-secondary small mb-0">Anda belum menyelesaikan ujian atau nilai belum dirilis oleh pihak sekolah.</p>
                     </td>
                 </tr>

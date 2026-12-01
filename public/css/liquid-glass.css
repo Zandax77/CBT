@@ -211,13 +211,40 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 /* Apple Pill Navigation Items */
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
     .navbar-nav {
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
         gap: 3px !important;
         flex-wrap: nowrap !important;
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1360px) {
+    .apple-nav-link {
+        padding: 0 8px !important;
+        font-size: 0.79rem !important;
+        gap: 3px !important;
+    }
+    .navbar-nav {
+        gap: 2px !important;
+    }
+    .user-glass-pill {
+        padding: 0 8px !important;
+        font-size: 0.78rem !important;
+        max-width: 200px;
+    }
+    .user-name-text {
+        max-width: 90px !important;
+    }
+    .btn-nav-logout {
+        padding: 0 9px !important;
+        font-size: 0.78rem !important;
+    }
+    .btn-pwa-install-nav {
+        padding: 0 8px !important;
+        font-size: 0.78rem !important;
     }
 }
 
@@ -264,7 +291,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     box-shadow: 0 18px 46px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.95) !important;
     padding: 8px !important;
     min-width: 200px !important;
-    margin-top: 8px !important;
+    margin: 0 !important;
+    --bs-dropdown-spacer: 6px;
     z-index: 1050;
 }
 
@@ -408,18 +436,20 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     border-radius: 10px;
     font-weight: 600;
     font-size: 0.86rem;
-    height: 38px;
-    padding: 0 16px;
+    min-height: 38px;
+    height: auto;
+    padding: 8px 16px;
     letter-spacing: -0.01em;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    line-height: 1;
+    line-height: 1.25;
     white-space: nowrap;
     gap: 6px;
     cursor: pointer;
     box-sizing: border-box;
+    vertical-align: middle;
 }
 
 .btn:active {
@@ -546,15 +576,17 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 /* Small Buttons (Compact & Proportional) */
 .btn-sm {
-    height: 32px;
-    padding: 0 13px;
+    min-height: 30px;
+    height: auto;
+    padding: 5px 12px;
     font-size: 0.80rem;
     font-weight: 600;
     border-radius: 8px;
-    line-height: 1;
+    line-height: 1.2;
     white-space: nowrap;
     gap: 5px;
     box-sizing: border-box;
+    vertical-align: middle;
 }
 
 /* Table Row Action Buttons (Clean, Uniform, Single-row) */
@@ -566,6 +598,13 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     white-space: nowrap;
 }
 
+.table-action-group form {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
 .btn-action {
     display: inline-flex;
     align-items: center;
@@ -575,7 +614,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     padding: 0 9px;
     font-size: 0.77rem;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
     border-radius: 7px;
     white-space: nowrap;
     text-decoration: none;
@@ -584,6 +623,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     border: 1px solid transparent;
     box-sizing: border-box;
     gap: 4px;
+    vertical-align: middle;
 }
 
 .btn-action:active {
@@ -600,6 +640,30 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     color: #ffffff !important;
     border-color: var(--apple-blue);
     box-shadow: 0 2px 8px rgba(0, 113, 227, 0.35);
+}
+
+.btn-action-info {
+    background: rgba(48, 176, 199, 0.12);
+    color: #0b7285;
+    border-color: rgba(48, 176, 199, 0.28);
+}
+.btn-action-info:hover {
+    background: var(--apple-teal);
+    color: #ffffff !important;
+    border-color: var(--apple-teal);
+    box-shadow: 0 2px 8px rgba(48, 176, 199, 0.35);
+}
+
+.btn-action-warning {
+    background: rgba(255, 149, 0, 0.12);
+    color: #b25e00;
+    border-color: rgba(255, 149, 0, 0.28);
+}
+.btn-action-warning:hover {
+    background: var(--apple-orange);
+    color: #ffffff !important;
+    border-color: var(--apple-orange);
+    box-shadow: 0 2px 8px rgba(255, 149, 0, 0.35);
 }
 
 .btn-action-success {
@@ -640,6 +704,11 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 /* Pill variant */
 .btn-pill {
     border-radius: 9999px !important;
+}
+
+/* Flexbox Truncate Utility */
+.min-w-0 {
+    min-width: 0 !important;
 }
 
 /* ── Apple Liquid Glass Forms ── */
@@ -775,6 +844,28 @@ textarea.form-control {
     gap: 12px;
 }
 
+.alert.alert-dismissible {
+    position: relative;
+    padding-right: 48px !important;
+}
+
+.alert-dismissible .btn-close {
+    position: absolute;
+    top: 50% !important;
+    right: 14px !important;
+    transform: translateY(-50%) !important;
+    padding: 8px !important;
+    margin: 0 !important;
+    font-size: 0.72rem !important;
+    opacity: 0.55;
+    transition: all 0.15s ease;
+}
+
+.alert-dismissible .btn-close:hover {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.1) !important;
+}
+
 .alert-success {
     background: rgba(52, 199, 89, 0.12) !important;
     color: #145a32 !important;
@@ -797,6 +888,31 @@ textarea.form-control {
     background: rgba(255, 59, 48, 0.12) !important;
     color: #92130e !important;
     border-color: rgba(255, 59, 48, 0.3) !important;
+}
+
+/* ── Apple Liquid Glass Modals ── */
+.modal-content {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16), inset 0 1px 1px #fff !important;
+    overflow: hidden;
+}
+
+.modal-header .btn-close {
+    padding: 8px !important;
+    margin: 0 !important;
+    font-size: 0.75rem !important;
+    opacity: 0.6;
+    border-radius: 50% !important;
+    transition: all 0.15s ease;
+}
+
+.modal-header .btn-close:hover {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.06);
 }
 
 /* ── Apple Liquid Tables ── */
@@ -928,6 +1044,141 @@ textarea.form-control {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--apple-text-secondary);
+}
+
+/* ── iOS SF Symbols & App Squircle Icon System ── */
+.ios-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.ios-squircle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 26%;
+    color: #ffffff;
+    flex-shrink: 0;
+    position: relative;
+    box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.50);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+
+.ios-tile-blue {
+    background: linear-gradient(155deg, #3298ff 0%, #0071e3 100%);
+    box-shadow: 0 6px 16px rgba(0, 113, 227, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.ios-tile-green {
+    background: linear-gradient(155deg, #4cd964 0%, #24a148 100%);
+    box-shadow: 0 6px 16px rgba(40, 167, 69, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.ios-tile-purple {
+    background: linear-gradient(155deg, #c66cff 0%, #8e3fd4 100%);
+    box-shadow: 0 6px 16px rgba(175, 82, 222, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.ios-tile-indigo {
+    background: linear-gradient(155deg, #7d7aff 0%, #5856d6 100%);
+    box-shadow: 0 6px 16px rgba(88, 86, 214, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.ios-tile-orange {
+    background: linear-gradient(155deg, #ffb340 0%, #f57c00 100%);
+    box-shadow: 0 6px 16px rgba(255, 149, 0, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.ios-tile-red {
+    background: linear-gradient(155deg, #ff6961 0%, #d70015 100%);
+    box-shadow: 0 6px 16px rgba(215, 0, 21, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.ios-tile-teal {
+    background: linear-gradient(155deg, #5ac8fa 0%, #0a84a8 100%);
+    box-shadow: 0 6px 16px rgba(48, 176, 199, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.ios-tile-slate {
+    background: linear-gradient(155deg, #8e8e93 0%, #48484a 100%);
+    box-shadow: 0 6px 16px rgba(72, 72, 74, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+/* iOS Home-Screen / Control-Center Icon-Dominant Launchpad */
+.ios-launchpad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 12px;
+}
+
+.ios-launchpad-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 8px 12px;
+    border-radius: 20px;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05), inset 0 1px 1px #ffffff;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    color: var(--apple-text-primary);
+}
+
+.ios-launchpad-item:hover {
+    background: rgba(255, 255, 255, 0.92);
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09), inset 0 1px 1px #ffffff;
+    color: var(--apple-blue);
+}
+
+.ios-launchpad-item:hover .ios-squircle {
+    transform: scale(1.07);
+}
+
+.ios-launchpad-item:active {
+    transform: scale(0.96);
+}
+
+.ios-launchpad-icon {
+    width: 54px;
+    height: 54px;
+}
+
+.ios-launchpad-label {
+    font-size: 0.77rem;
+    font-weight: 650;
+    line-height: 1.15;
+    text-align: center;
+    letter-spacing: -0.01em;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.btn-action-icon {
+    width: 30px;
+    padding: 0 !important;
+}
+
+@media (max-width: 576px) {
+    .ios-launchpad-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+    .ios-launchpad-item {
+        padding: 12px 6px 10px;
+        border-radius: 18px;
+    }
+    .ios-launchpad-icon {
+        width: 48px;
+        height: 48px;
+    }
+    .ios-launchpad-label {
+        font-size: 0.72rem;
+    }
 }
 
 /* ── Apple Exambro HUD & Exam Taking ── */
@@ -1101,18 +1352,23 @@ textarea.form-control {
 }
 
 /* Fullscreen HUD button */
-#fsBtn {
+#fsBtn, .btn-fs-pill {
     background: rgba(0, 0, 0, 0.06) !important;
     border: 1px solid rgba(0, 0, 0, 0.08) !important;
     color: var(--apple-text-primary) !important;
     border-radius: 10px !important;
     padding: 6px 12px !important;
     font-size: 0.85rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    gap: 5px !important;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-#fsBtn:hover {
+#fsBtn:hover, .btn-fs-pill:hover {
     background: rgba(0, 0, 0, 0.1) !important;
     color: #000 !important;
 }
@@ -1211,8 +1467,8 @@ html, body {
     color: #fff !important;
 }
 
-/* ── Tablet & Mobile Navigation (<= 991.98px) ── */
-@media (max-width: 991.98px) {
+/* ── Tablet & Mobile Navigation (<= 1199.98px) ── */
+@media (max-width: 1199.98px) {
     .apple-glass-nav {
         top: 6px;
         margin: 6px auto 14px auto;
@@ -1330,6 +1586,8 @@ html, body {
     #exambar {
         padding: 8px 12px !important;
         min-height: 54px;
+        overflow: hidden;
+        box-sizing: border-box;
     }
 
     .exambar-school-brand {

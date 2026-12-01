@@ -23,7 +23,7 @@
     <title>@yield('title', $school->school_name ?: 'CBT Sekolah')</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/css/liquid-glass.css" rel="stylesheet">
+    <link href="/css/liquid-glass.css?v={{ file_exists(public_path('css/liquid-glass.css')) ? filemtime(public_path('css/liquid-glass.css')) : time() }}" rel="stylesheet">
 
     <style>
         * { -webkit-tap-highlight-color: transparent; }
@@ -177,13 +177,15 @@
 {{-- ── Fullscreen Gateway & Lockdown Overlay ── --}}
 <div id="fsLockOverlay">
     <div id="fsLockCard" class="card glass-card text-center p-4 p-md-5">
-        <div class="fs-lock-icon mb-3">🛡️</div>
+        <div class="ios-squircle ios-tile-blue mx-auto mb-3" style="width:76px;height:76px;border-radius:22px;">
+            <x-ios-icon name="shield" size="40" />
+        </div>
         <h3 class="fw-bold mb-2" id="fsLockTitle">Mode Ujian Layar Penuh</h3>
         <p class="text-secondary small mb-4" id="fsLockDesc">
             Sistem CBT mewajibkan mode Layar Penuh Terkunci (Exambro). Anda tidak diperkenankan membuka tab, jendela browser, atau aplikasi lain selama ujian berlangsung.
         </p>
         <button id="btnEnterFS" type="button" class="btn btn-primary py-3 px-4 fs-6 w-100 fw-bold shadow-lg" onclick="triggerEnterFS()">
-            <span>⛶</span> Masuk Layar Penuh &amp; Mulai Ujian
+            <x-ios-icon name="fullscreen" size="18" /> <span>Masuk Layar Penuh &amp; Mulai</span>
         </button>
     </div>
 </div>
@@ -194,7 +196,9 @@
 {{-- ── Warning overlay (ganti tab/keluar fullscreen) ── --}}
 <div id="warnOverlay">
     <div id="warnCard" class="card glass-card">
-        <div class="warn-icon">⚠️</div>
+        <div class="ios-squircle ios-tile-red mx-auto mb-2" style="width:68px;height:68px;border-radius:20px;">
+            <x-ios-icon name="warning" size="34" />
+        </div>
         <h4>Peringatan!</h4>
         <p id="warnMsg" class="text-secondary small mb-3">Anda terdeteksi meninggalkan halaman ujian.</p>
         <div id="warnCount" class="fw-bold mb-3" style="color:var(--apple-red); font-size: 1.1rem;"></div>
@@ -213,7 +217,7 @@
     </div>
     <div class="d-flex align-items-center gap-2 flex-shrink-0">
         <button id="fsBtn" onclick="triggerEnterFS()" title="Layar Penuh" class="btn-fs-pill">
-            <span>⛶</span> <span class="d-none d-md-inline">Layar Penuh</span>
+            <x-ios-icon name="fullscreen" size="16" /> <span class="d-none d-md-inline">Layar Penuh</span>
         </button>
         <div id="timerBox">
             <div class="timer-label">Sisa Waktu</div>
@@ -224,7 +228,7 @@
 
 {{-- ── Violation bar ── --}}
 <div id="violationBar">
-    <span>🚨</span>
+    <x-ios-icon name="warning" size="16" />
     <span id="violationMsg">Pelanggaran terdeteksi</span>
 </div>
 

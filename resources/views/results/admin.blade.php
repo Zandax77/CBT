@@ -44,8 +44,8 @@
         </div>
 
         <div class="col-md-2 d-flex gap-2">
-            <button class="btn btn-primary flex-grow-1">Filter</button>
-            <a href="{{ route('results.admin') }}" class="btn btn-secondary">Reset</a>
+            <button class="btn btn-primary flex-grow-1" title="Filter"><x-ios-icon name="search" size="16" /> <span>Filter</span></button>
+            <a href="{{ route('results.admin') }}" class="btn btn-secondary" title="Reset"><x-ios-icon name="refresh" size="16" /></a>
         </div>
     </form>
 </div>
@@ -63,26 +63,26 @@
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 @if(auth()->user()->role === 'admin' || auth()->user()->role === 'guru')
                     {{-- Tombol Rilis Terpilih --}}
-                    <button type="submit" class="btn btn-sm btn-primary" id="btnReleaseSelected" disabled>
-                        <span>📢</span> Rilis Nilai Terpilih (<span id="selectedCount">0</span>)
+                    <button type="submit" class="btn btn-sm btn-primary" id="btnReleaseSelected" disabled title="Rilis Nilai Terpilih">
+                        <x-ios-icon name="check-circle" size="15" /> <span>Rilis (<span id="selectedCount">0</span>)</span>
                     </button>
 
                     {{-- Tombol Rilis Semua Ujian Terpilih --}}
                     @if(request()->filled('exam_id'))
-                        <button type="button" class="btn btn-sm btn-success" onclick="releaseByExam({{ request('exam_id') }})">
-                            <span>📢</span> Rilis Semua Nilai Ujian Ini
+                        <button type="button" class="btn btn-sm btn-success" onclick="releaseByExam({{ request('exam_id') }})" title="Rilis Semua Nilai Ujian Ini">
+                            <x-ios-icon name="check" size="15" /> <span>Rilis Ujian Ini</span>
                         </button>
                     @endif
 
                     @if(auth()->user()->role === 'admin')
                     {{-- Tombol Rilis Seluruh Nilai Selesai di Sistem --}}
-                    <button type="button" class="btn btn-sm btn-outline-success" onclick="releaseAllOverall()">
-                        <span>✨</span> Rilis Seluruh Nilai Selesai
+                    <button type="button" class="btn btn-sm btn-outline-success" onclick="releaseAllOverall()" title="Rilis Seluruh Nilai Selesai">
+                        <x-ios-icon name="sparkles" size="15" /> <span>Rilis Semua</span>
                     </button>
                     @endif
                 @endif
-                <a href="{{ route('admin.grades.index', request()->only(['exam_id', 'kelas'])) }}" class="btn btn-sm btn-secondary">
-                    <span>📈</span> Buka Rekap Nilai
+                <a href="{{ route('admin.grades.index', request()->only(['exam_id', 'kelas'])) }}" class="btn btn-sm btn-secondary" title="Buka Rekap Nilai">
+                    <x-ios-icon name="chart-bar" size="15" /> <span>Rekap</span>
                 </a>
             </div>
         </div>

@@ -22,44 +22,49 @@
 
 @if($student)
     {{-- ── 1. Tampilan Siswa ── --}}
-    <div class="row g-4 mb-4">
-        <div class="col-md-6 col-lg-4">
+    <div class="row g-3 g-md-4 mb-4">
+        <div class="col-6 col-lg-4">
             <div class="apple-stat-card">
-                <div class="apple-stat-icon" style="background: rgba(0, 113, 227, 0.12); color: var(--apple-blue);">
-                    📝
+                <div class="ios-squircle ios-tile-blue mb-3" style="width: 52px; height: 52px;">
+                    <x-ios-icon name="doc-text" size="26" />
                 </div>
                 <div class="apple-stat-value">{{ $exams->count() }}</div>
-                <div class="apple-stat-label">Ujian Tersedia Sekarang</div>
+                <div class="apple-stat-label">Ujian Aktif</div>
             </div>
         </div>
-        <div class="col-md-6 col-lg-4">
+        <div class="col-6 col-lg-4">
             <div class="apple-stat-card">
-                <div class="apple-stat-icon" style="background: rgba(52, 199, 89, 0.12); color: var(--apple-green);">
-                    ✅
+                <div class="ios-squircle ios-tile-green mb-3" style="width: 52px; height: 52px;">
+                    <x-ios-icon name="check-circle" size="26" />
                 </div>
                 <div class="apple-stat-value">{{ $attemptCount }}</div>
-                <div class="apple-stat-label">Riwayat Pengerjaan Ujian</div>
+                <div class="apple-stat-label">Ujian Selesai</div>
             </div>
         </div>
-        <div class="col-md-12 col-lg-4">
+        <div class="col-12 col-lg-4">
             <div class="apple-stat-card">
-                <div class="apple-stat-icon" style="background: rgba(175, 82, 222, 0.12); color: var(--apple-purple);">
-                    🏫
+                <div class="ios-squircle ios-tile-purple mb-3" style="width: 52px; height: 52px;">
+                    <x-ios-icon name="school" size="26" />
                 </div>
-                <div class="apple-stat-value" style="font-size: 1.4rem; padding-top: 6px;">{{ $student->class_name ?? 'Kelas Aktif' }}</div>
-                <div class="apple-stat-label">No. Induk: {{ $student->student_number ?? '—' }}</div>
+                <div class="apple-stat-value" style="font-size: 1.4rem; padding-top: 4px;">{{ $student->class_name ?? 'Kelas Aktif' }}</div>
+                <div class="apple-stat-label">NIS: {{ $student->student_number ?? '—' }}</div>
             </div>
         </div>
     </div>
 
-    <div class="card p-4 mb-4">
-        <h5 class="mb-3 fw-bold">Aksi Cepat</h5>
-        <div class="d-flex flex-wrap gap-3">
-            <a class="btn btn-primary px-4 py-2" href="{{ route('attempts.index') }}">
-                <span>✍️</span> Buka Daftar Ujian
+    <div class="mb-4">
+        <div class="ios-launchpad-grid">
+            <a class="ios-launchpad-item" href="{{ route('attempts.index') }}" title="Buka Daftar Ujian">
+                <span class="ios-squircle ios-tile-blue ios-launchpad-icon">
+                    <x-ios-icon name="exam-start" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Mulai Ujian</span>
             </a>
-            <a class="btn btn-secondary px-4 py-2" href="{{ route('results.student') }}">
-                <span>🏆</span> Lihat Hasil Ujian
+            <a class="ios-launchpad-item" href="{{ route('results.student') }}" title="Lihat Hasil Ujian Saya">
+                <span class="ios-squircle ios-tile-orange ios-launchpad-icon">
+                    <x-ios-icon name="trophy" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Hasil Saya</span>
             </a>
         </div>
     </div>
@@ -69,57 +74,66 @@
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
             <div class="apple-stat-card p-3">
-                <div class="apple-stat-icon mb-2" style="background: var(--apple-green-subtle); color: var(--apple-green); width:40px;height:40px;font-size:1.1rem;">
-                    🟢
+                <div class="ios-squircle ios-tile-green mb-2" style="width: 44px; height: 44px;">
+                    <x-ios-icon name="live" size="22" />
                 </div>
                 <div class="apple-stat-value fs-2">{{ $activeExamsCount }}</div>
-                <div class="apple-stat-label">Ujian Aktif Saat Ini</div>
-                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Dari total {{ $examCount }} ujian dibuat</div>
+                <div class="apple-stat-label">Ujian Aktif</div>
+                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Total {{ $examCount }} ujian</div>
             </div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="apple-stat-card p-3">
-                <div class="apple-stat-icon mb-2" style="background: var(--apple-blue-subtle); color: var(--apple-blue); width:40px;height:40px;font-size:1.1rem;">
-                    💻
+                <div class="ios-squircle ios-tile-blue mb-2" style="width: 44px; height: 44px;">
+                    <x-ios-icon name="laptop" size="22" />
                 </div>
                 <div class="apple-stat-value fs-2">{{ $inProgressCount }}</div>
-                <div class="apple-stat-label">Siswa Sedang Ujian</div>
-                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Sesi pengerjaan berlangsung</div>
+                <div class="apple-stat-label">Sedang Ujian</div>
+                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Sesi berlangsung</div>
             </div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="apple-stat-card p-3">
-                <div class="apple-stat-icon mb-2" style="background: var(--apple-purple-subtle); color: var(--apple-purple); width:40px;height:40px;font-size:1.1rem;">
-                    🏁
+                <div class="ios-squircle ios-tile-purple mb-2" style="width: 44px; height: 44px;">
+                    <x-ios-icon name="check-circle" size="22" />
                 </div>
                 <div class="apple-stat-value fs-2">{{ $completedCount }}</div>
-                <div class="apple-stat-label">Sesi Ujian Selesai</div>
-                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Terkumpul di sistem</div>
+                <div class="apple-stat-label">Selesai</div>
+                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Terkumpul</div>
             </div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="apple-stat-card p-3">
-                <div class="apple-stat-icon mb-2" style="background: rgba(255, 149, 0, 0.12); color: var(--apple-orange); width:40px;height:40px;font-size:1.1rem;">
-                    📈
+                <div class="ios-squircle ios-tile-orange mb-2" style="width: 44px; height: 44px;">
+                    <x-ios-icon name="chart-line" size="22" />
                 </div>
                 <div class="apple-stat-value fs-2 font-monospace">{{ $averageScore }}</div>
-                <div class="apple-stat-label">Rata-rata Nilai CBT</div>
-                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Pelanggaran terdeteksi: <b>{{ $totalViolations }}</b></div>
+                <div class="apple-stat-label">Rata-rata</div>
+                <div class="text-secondary small mt-1" style="font-size:0.75rem;">Pelanggaran: <b>{{ $totalViolations }}</b></div>
             </div>
         </div>
     </div>
 
-    {{-- Tombol Tindakan Eksekutif --}}
-    <div class="card p-3 mb-4">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <a class="btn btn-primary" href="{{ route('monitoring.index') }}">
-                <span>📡</span> Buka Live Monitoring Ujian
+    {{-- Launchpad Ikon iOS Kepala Sekolah --}}
+    <div class="mb-4">
+        <div class="ios-launchpad-grid">
+            <a class="ios-launchpad-item" href="{{ route('monitoring.index') }}" title="Buka Live Monitoring Ujian">
+                <span class="ios-squircle ios-tile-blue ios-launchpad-icon">
+                    <x-ios-icon name="live" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Monitor</span>
             </a>
-            <a class="btn btn-secondary" href="{{ route('results.admin') }}">
-                <span>📋</span> Hasil &amp; Rincian Ujian Siswa
+            <a class="ios-launchpad-item" href="{{ route('results.admin') }}" title="Hasil &amp; Rincian Ujian Siswa">
+                <span class="ios-squircle ios-tile-teal ios-launchpad-icon">
+                    <x-ios-icon name="clipboard" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Hasil</span>
             </a>
-            <a class="btn btn-outline-success" href="{{ route('admin.grades.index') }}">
-                <span>📈</span> Rekap &amp; Ekspor Nilai
+            <a class="ios-launchpad-item" href="{{ route('admin.grades.index') }}" title="Rekap &amp; Ekspor Nilai">
+                <span class="ios-squircle ios-tile-green ios-launchpad-icon">
+                    <x-ios-icon name="chart-bar" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Rekap</span>
             </a>
         </div>
     </div>
@@ -128,7 +142,7 @@
     <div class="row g-4 mb-4">
         <div class="col-lg-7">
             <div class="card p-4 h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <h5 class="fw-bold mb-0">Status Pelaksanaan Ujian</h5>
                     <a href="{{ route('monitoring.index') }}" class="btn btn-sm btn-secondary">Pantau Live →</a>
                 </div>
@@ -179,7 +193,7 @@
 
         <div class="col-lg-5">
             <div class="card p-4 h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <h5 class="fw-bold mb-0">Hasil Pengumpulan Terbaru</h5>
                     <a href="{{ route('results.admin') }}" class="btn btn-sm btn-secondary">Semua Hasil →</a>
                 </div>
@@ -225,118 +239,103 @@
 
 @else
     {{-- ── 3. Tampilan Admin / Guru ── --}}
-    <div class="row g-4 mb-4">
-        <div class="col-md-4">
+    <div class="row g-3 g-md-4 mb-4">
+        <div class="col-6 col-md-4">
             <div class="apple-stat-card">
-                <div class="apple-stat-icon" style="background: rgba(0, 113, 227, 0.12); color: var(--apple-blue);">
-                    📑
+                <div class="ios-squircle ios-tile-blue mb-3" style="width: 52px; height: 52px;">
+                    <x-ios-icon name="doc-text" size="26" />
                 </div>
                 <div class="apple-stat-value">{{ $examCount }}</div>
-                <div class="apple-stat-label">{{ ($isGuru ?? false) ? 'Ujian Saya' : 'Total Ujian Dibuat' }}</div>
+                <div class="apple-stat-label">{{ ($isGuru ?? false) ? 'Ujian Saya' : 'Total Ujian' }}</div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-6 col-md-4">
             <div class="apple-stat-card">
-                <div class="apple-stat-icon" style="background: rgba(175, 82, 222, 0.12); color: var(--apple-purple);">
-                    👥
+                <div class="ios-squircle ios-tile-purple mb-3" style="width: 52px; height: 52px;">
+                    <x-ios-icon name="users" size="26" />
                 </div>
                 <div class="apple-stat-value">{{ $userCount }}</div>
-                <div class="apple-stat-label">{{ ($isGuru ?? false) ? 'Total Siswa Terdaftar' : 'Total Akun Terdaftar' }}</div>
+                <div class="apple-stat-label">{{ ($isGuru ?? false) ? 'Siswa' : 'Total Akun' }}</div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-12 col-md-4">
             <div class="apple-stat-card">
-                <div class="apple-stat-icon" style="background: rgba(52, 199, 89, 0.12); color: var(--apple-green);">
-                    🎯
+                <div class="ios-squircle ios-tile-green mb-3" style="width: 52px; height: 52px;">
+                    <x-ios-icon name="check-circle" size="26" />
                 </div>
                 <div class="apple-stat-value">{{ $attemptCount }}</div>
-                <div class="apple-stat-label">{{ ($isGuru ?? false) ? 'Sesi Selesai (Ujian Saya)' : 'Sesi Ujian Selesai' }}</div>
+                <div class="apple-stat-label">Sesi Selesai</div>
             </div>
         </div>
     </div>
 
-    {{-- Tombol Utama --}}
-    <div class="card p-3 mb-4">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <a class="btn btn-primary" href="{{ route('exams.index') }}">
-                <span>📝</span> Kelola Ujian
-            </a>
-            @if(auth()->user()->role === 'admin')
-                <a class="btn btn-secondary" href="{{ route('monitoring.index') }}">
-                    <span>📡</span> Monitoring Ujian
-                </a>
-            @endif
-            <a class="btn btn-secondary" href="{{ route('questions.template') }}">
-                <span>📥</span> Unduh Template Soal Excel
-            </a>
-            @if(auth()->user()->role === 'admin' || auth()->user()->role === 'guru')
-                <a class="btn btn-secondary" href="{{ route('results.admin') }}">
-                    <span>📋</span> Hasil &amp; Rilis Nilai
-                </a>
-                <a class="btn btn-secondary" href="{{ route('admin.grades.index') }}">
-                    <span>📈</span> Rekap Nilai
-                </a>
-            @endif
-        </div>
-    </div>
-
-    {{-- Menu Admin Quick Launch --}}
-    @if(auth()->user()->role === 'admin')
+    {{-- Launchpad Ikon iOS (Ikon Dominan) --}}
     <div class="mb-4">
-        <h5 class="mb-3 fw-bold">Menu Manajemen Admin</h5>
-        <div class="row g-3">
-            <div class="col-md-4">
-                <a href="{{ route('admin.students.index') }}" class="text-decoration-none">
-                    <div class="card p-3 h-100">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apple-stat-icon mb-0" style="background: var(--apple-blue-subtle); color: var(--apple-blue);">
-                                👤
-                            </div>
-                            <div>
-                                <div class="fw-bold text-dark">Kelola Siswa</div>
-                                <div class="text-secondary small">Tambah, edit, impor data siswa</div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="ios-launchpad-grid">
+            <a class="ios-launchpad-item" href="{{ route('exams.index') }}" title="Kelola Daftar &amp; Soal Ujian">
+                <span class="ios-squircle ios-tile-blue ios-launchpad-icon">
+                    <x-ios-icon name="doc-text" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Ujian</span>
+            </a>
+
+            @if(auth()->user()->role === 'admin')
+                <a class="ios-launchpad-item" href="{{ route('monitoring.index') }}" title="Live Monitoring Ujian">
+                    <span class="ios-squircle ios-tile-green ios-launchpad-icon">
+                        <x-ios-icon name="live" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Monitor</span>
                 </a>
-            </div>
-            <div class="col-md-4">
-                <a href="{{ route('admin.teachers.index') }}" class="text-decoration-none">
-                    <div class="card p-3 h-100">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apple-stat-icon mb-0" style="background: var(--apple-purple-subtle); color: var(--apple-purple);">
-                                👨‍🏫
-                            </div>
-                            <div>
-                                <div class="fw-bold text-dark">Kelola Guru</div>
-                                <div class="text-secondary small">Tambah, edit, impor data guru</div>
-                            </div>
-                        </div>
-                    </div>
+                <a class="ios-launchpad-item" href="{{ route('admin.students.index') }}" title="Kelola Data Siswa &amp; Kartu Peserta">
+                    <span class="ios-squircle ios-tile-indigo ios-launchpad-icon">
+                        <x-ios-icon name="users" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Siswa</span>
                 </a>
-            </div>
-            <div class="col-md-4">
-                <a href="{{ route('admin.grades.index') }}" class="text-decoration-none">
-                    <div class="card p-3 h-100">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="apple-stat-icon mb-0" style="background: var(--apple-green-subtle); color: var(--apple-green);">
-                                📊
-                            </div>
-                            <div>
-                                <div class="fw-bold text-dark">Rekap Nilai</div>
-                                <div class="text-secondary small">Lihat &amp; ekspor rekap nilai ujian</div>
-                            </div>
-                        </div>
-                    </div>
+                <a class="ios-launchpad-item" href="{{ route('admin.teachers.index') }}" title="Kelola Data Guru">
+                    <span class="ios-squircle ios-tile-purple ios-launchpad-icon">
+                        <x-ios-icon name="graduationcap" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Guru</span>
                 </a>
-            </div>
+            @endif
+
+            @if(auth()->user()->role === 'admin' || auth()->user()->role === 'guru')
+                <a class="ios-launchpad-item" href="{{ route('results.admin') }}" title="Hasil &amp; Rilis Nilai Ujian">
+                    <span class="ios-squircle ios-tile-teal ios-launchpad-icon">
+                        <x-ios-icon name="clipboard" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Hasil</span>
+                </a>
+                <a class="ios-launchpad-item" href="{{ route('admin.grades.index') }}" title="Rekap &amp; Ekspor Nilai">
+                    <span class="ios-squircle ios-tile-orange ios-launchpad-icon">
+                        <x-ios-icon name="chart-bar" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Rekap Nilai</span>
+                </a>
+            @endif
+
+            <a class="ios-launchpad-item" href="{{ route('questions.template') }}" title="Unduh Template Soal Excel">
+                <span class="ios-squircle ios-tile-slate ios-launchpad-icon">
+                    <x-ios-icon name="download" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Template</span>
+            </a>
+
+            @if(auth()->user()->role === 'admin')
+                <a class="ios-launchpad-item" href="{{ route('admin.school-settings.edit') }}" title="Pengaturan Identitas Sekolah">
+                    <span class="ios-squircle ios-tile-red ios-launchpad-icon">
+                        <x-ios-icon name="gear" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Sekolah</span>
+                </a>
+            @endif
         </div>
     </div>
-    @endif
 
     {{-- Daftar Ujian Terbaru --}}
     <div class="card p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <h5 class="fw-bold mb-0">{{ ($isGuru ?? false) ? 'Ujian Saya Terbaru' : 'Ujian Terbaru' }}</h5>
             <a href="{{ route('exams.index') }}" class="btn btn-sm btn-secondary">{{ ($isGuru ?? false) ? 'Semua Ujian Saya →' : 'Semua Ujian →' }}</a>
         </div>

@@ -114,7 +114,9 @@ class ExamMonitoringController extends Controller
                 });
             }
 
-            $attempts = $query->latest('started_at')->paginate(25)->withQueryString();
+            $attempts = $query->latest('started_at')
+                ->paginate(25)
+                ->appends($request->except(['_partial', '_t']));
         }
 
         $classes = User::where('role', 'siswa')
@@ -124,10 +126,33 @@ class ExamMonitoringController extends Controller
             ->orderBy('class_name')
             ->pluck('class_name');
 
-        if ($request->expectsJson() || $request->ajax()) {
+        if ($request->expectsJson() || $request->ajax() || $request->boolean('_partial')) {
+            $tableRowsHtml = '';
+            $paginationHtml = '';
+            $examStatus = null;
+
+            if ($selectedExam) {
+                $examStatus = $selectedExam->isActive()
+                    ? 'active'
+                    : ($selectedExam->ends_at < now() ? 'ended' : 'upcoming');
+                $tableRowsHtml = view('monitoring._table_rows', compact('attempts'))->render();
+                $paginationHtml = $attempts->hasPages() ? $attempts->links()->toHtml() : '';
+            }
+
+            $stats['participation_percent'] = $stats['total_eligible'] > 0
+                ? round(($stats['started_count'] / $stats['total_eligible']) * 100)
+                : 0;
+            $stats['avg_score_formatted'] = number_format($stats['avg_score'], 2);
+
             return response()->json([
-                'globalStats' => $globalStats,
-                'stats'       => $stats,
+                'globalStats'     => $globalStats,
+                'stats'           => $stats,
+                'selectedExamId'  => $selectedExam?->id,
+                'examStatus'      => $examStatus,
+                'tableRowsHtml'   => $tableRowsHtml,
+                'tableHash'       => md5($tableRowsHtml),
+                'paginationHtml'  => $paginationHtml,
+                'paginationHash'  => md5($paginationHtml),
             ]);
         }
 

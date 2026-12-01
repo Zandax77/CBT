@@ -47,17 +47,21 @@
         <div class="mb-4">
             <label class="form-label fw-bold">Pilih Mode Impor</label>
             <div class="d-flex flex-column gap-2">
-                <div class="form-check glass-well p-3 m-0">
-                    <input class="form-check-input" type="radio" name="mode" id="modeAppend" value="append" checked>
-                    <label class="form-check-label fw-semibold ms-2" for="modeAppend" style="cursor:pointer;">
-                        <strong>Tambahkan (Append)</strong> — Soal dari file akan ditambahkan setelah butir soal yang sudah ada.
-                    </label>
+                <div class="glass-well p-3 m-0">
+                    <div class="form-check m-0">
+                        <input class="form-check-input" type="radio" name="mode" id="modeAppend" value="append" checked>
+                        <label class="form-check-label fw-semibold ms-2" for="modeAppend" style="cursor:pointer;">
+                            <strong>Tambahkan (Append)</strong> — Soal dari file akan ditambahkan setelah butir soal yang sudah ada.
+                        </label>
+                    </div>
                 </div>
-                <div class="form-check glass-well p-3 m-0" style="border-color: rgba(255, 59, 48, 0.3) !important;">
-                    <input class="form-check-input" type="radio" name="mode" id="modeReplace" value="replace">
-                    <label class="form-check-label ms-2 text-danger fw-semibold" for="modeReplace" style="cursor:pointer;">
-                        <strong>Ganti Semua (Replace)</strong> — Seluruh soal lama akan dihapus permanen dan digantikan oleh soal baru.
-                    </label>
+                <div class="glass-well p-3 m-0" style="border-color: rgba(255, 59, 48, 0.3) !important;">
+                    <div class="form-check m-0">
+                        <input class="form-check-input" type="radio" name="mode" id="modeReplace" value="replace">
+                        <label class="form-check-label ms-2 text-danger fw-semibold" for="modeReplace" style="cursor:pointer;">
+                            <strong>Ganti Semua (Replace)</strong> — Seluruh soal lama akan dihapus permanen dan digantikan oleh soal baru.
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>

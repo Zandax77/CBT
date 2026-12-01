@@ -8,11 +8,11 @@
         <p class="text-secondary small mb-0">Kelola akun guru pengampu, pembuatan ujian, dan hak akses soal</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{{ route('admin.teachers.create') }}" class="btn btn-primary">
-            <span>+</span> Tambah Guru
+        <a href="{{ route('admin.teachers.create') }}" class="btn btn-primary" title="Tambah Guru Baru">
+            <x-ios-icon name="plus" size="18" /> <span>Tambah</span>
         </a>
-        <a href="{{ route('admin.teachers.template') }}" class="btn btn-outline-success">
-            <span>⬇</span> Template Excel
+        <a href="{{ route('admin.teachers.template') }}" class="btn btn-outline-success" title="Unduh Template Excel">
+            <x-ios-icon name="download" size="17" /> <span>Template</span>
         </a>
     </div>
 </div>
@@ -55,8 +55,8 @@
 {{-- Card Impor Excel --}}
 <div class="card p-4 mb-4">
     <div class="d-flex align-items-center gap-2 mb-2">
-        <div class="apple-stat-icon mb-0" style="width:36px;height:36px;font-size:1rem;background:var(--apple-green-subtle);color:var(--apple-green);">
-            📥
+        <div class="ios-squircle ios-tile-green" style="width:36px;height:36px;">
+            <x-ios-icon name="upload" size="18" />
         </div>
         <h5 class="fw-bold mb-0">Impor Akun Guru dari Excel</h5>
     </div>
@@ -72,7 +72,7 @@
             </div>
             <div class="col-md-3">
                 <button class="btn btn-success btn-sm w-100">
-                    <span>📤</span> Unggah &amp; Impor
+                    <x-ios-icon name="upload" size="15" /> <span>Impor</span>
                 </button>
             </div>
         </div>
@@ -91,8 +91,8 @@
                 placeholder="Cari berdasarkan nama atau username...">
         </div>
         <div class="col-md-3 d-flex gap-2">
-            <button class="btn btn-primary flex-grow-1">Cari</button>
-            <a href="{{ route('admin.teachers.index') }}" class="btn btn-secondary">Reset</a>
+            <button class="btn btn-primary flex-grow-1" title="Cari"><x-ios-icon name="search" size="16" /> <span>Cari</span></button>
+            <a href="{{ route('admin.teachers.index') }}" class="btn btn-secondary" title="Reset"><x-ios-icon name="refresh" size="16" /></a>
         </div>
     </form>
 </div>
@@ -108,8 +108,8 @@
                 <span class="badge bg-secondary">{{ $teachers->total() }} guru</span>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="submit" class="btn btn-sm btn-outline-danger" id="btnBulkDeleteTeachers" disabled>
-                    🗑️ Hapus Guru Terpilih (<span id="selectedCountTeachers">0</span>)
+                <button type="submit" class="btn btn-sm btn-outline-danger" id="btnBulkDeleteTeachers" disabled title="Hapus Guru Terpilih">
+                    <x-ios-icon name="trash" size="15" /> <span>Hapus (<span id="selectedCountTeachers">0</span>)</span>
                 </button>
             </div>
         </div>
@@ -138,12 +138,12 @@
                             <td><code>{{ $teacher->username }}</code></td>
                             <td class="text-center" style="white-space: nowrap;">
                                 <div class="table-action-group justify-content-center">
-                                    <a href="{{ route('admin.teachers.edit', $teacher) }}" class="btn-action btn-action-secondary" title="Edit Data Guru">
-                                        <span>✏️</span> Edit
+                                    <a href="{{ route('admin.teachers.edit', $teacher) }}" class="btn-action btn-action-secondary btn-action-icon" title="Edit Data Guru" aria-label="Edit">
+                                        <x-ios-icon name="pencil" size="14" />
                                     </a>
-                                    <button type="button" class="btn-action btn-action-danger"
-                                        onclick="confirmSingleDeleteTeacher('{{ $teacher->id }}', '{{ addslashes($teacher->name) }}')" title="Hapus Guru">
-                                        <span>🗑️</span> Hapus
+                                    <button type="button" class="btn-action btn-action-danger btn-action-icon"
+                                        onclick="confirmSingleDeleteTeacher('{{ $teacher->id }}', '{{ addslashes($teacher->name) }}')" title="Hapus Guru" aria-label="Hapus">
+                                        <x-ios-icon name="trash" size="14" />
                                     </button>
                                 </div>
                             </td>
@@ -151,8 +151,10 @@
                     @empty
                         <tr>
                             <td colspan="5" class="text-center text-muted py-5">
-                                <div style="font-size:2.5rem;">👨‍🏫</div>
-                                <div class="mt-2">Belum ada data guru terdaftar.</div>
+                                <div class="ios-squircle ios-tile-slate mx-auto mb-2" style="width:48px;height:48px;">
+                                    <x-ios-icon name="graduationcap" size="24" />
+                                </div>
+                                <div class="mt-2 small">Belum ada data guru terdaftar.</div>
                             </td>
                         </tr>
                     @endforelse

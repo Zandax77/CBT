@@ -9,7 +9,9 @@
             @if($exam->class_name) · <span class="badge bg-secondary">{{ $exam->class_name }}</span> @endif
         </p>
     </div>
-    <a href="{{ route('exams.index') }}" class="btn btn-secondary">← Kembali ke Ujian</a>
+    <a href="{{ route('exams.index') }}" class="btn btn-secondary" title="Kembali ke Ujian">
+        <x-ios-icon name="chevron-left" size="17" /> <span>Kembali</span>
+    </a>
 </div>
 
 {{-- ── Dua Cara Menambah Soal ───────────────────────────────────── --}}
@@ -19,8 +21,8 @@
         <div class="card h-100 p-3" style="border-color: rgba(0, 113, 227, 0.35) !important;">
             <div class="card-body d-flex flex-column justify-content-between p-2">
                 <div>
-                    <div class="apple-stat-icon mb-2" style="background: var(--apple-blue-subtle); color: var(--apple-blue);">
-                        ✏️
+                    <div class="ios-squircle ios-tile-blue mb-3" style="width:46px;height:46px;">
+                        <x-ios-icon name="pencil" size="22" />
                     </div>
                     <h5 class="fw-bold mb-1">Tambah Soal Manual</h5>
                     <p class="text-secondary small mb-3">
@@ -28,7 +30,7 @@
                     </p>
                 </div>
                 <a href="{{ route('questions.create', $exam) }}" class="btn btn-primary w-100 py-2">
-                    <span>+</span> Tambah Soal Baru
+                    <x-ios-icon name="plus" size="18" /> <span>Tambah Soal</span>
                 </a>
             </div>
         </div>
@@ -40,13 +42,13 @@
             <div class="card-body p-2">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <div class="d-flex align-items-center gap-2">
-                        <div class="apple-stat-icon mb-0" style="width:38px;height:38px;font-size:1.1rem;background: var(--apple-green-subtle); color: var(--apple-green);">
-                            📥
+                        <div class="ios-squircle ios-tile-green" style="width:38px;height:38px;">
+                            <x-ios-icon name="upload" size="19" />
                         </div>
                         <h5 class="fw-bold mb-0">Impor Soal Excel</h5>
                     </div>
-                    <a href="{{ route('questions.template') }}" class="btn btn-sm btn-outline-success">
-                        <span>⬇</span> Unduh Template (.xlsx)
+                    <a href="{{ route('questions.template') }}" class="btn btn-sm btn-outline-success" title="Unduh Template (.xlsx)">
+                        <x-ios-icon name="download" size="15" /> <span>Template</span>
                     </a>
                 </div>
 
@@ -210,14 +212,14 @@
                     </td>
                     <td class="text-center" style="white-space: nowrap;">
                         <div class="table-action-group justify-content-center">
-                            <a href="{{ route('questions.edit', [$exam, $q]) }}" class="btn-action btn-action-secondary" title="Edit Soal">
-                                <span>✏️</span> Edit
+                            <a href="{{ route('questions.edit', [$exam, $q]) }}" class="btn-action btn-action-secondary btn-action-icon" title="Edit Soal" aria-label="Edit">
+                                <x-ios-icon name="pencil" size="14" />
                             </a>
                             <form method="POST" action="{{ route('questions.destroy', [$exam, $q]) }}"
                                   onsubmit="return confirm('Hapus soal ini?')" class="m-0">
                                 @csrf @method('DELETE')
-                                <button class="btn-action btn-action-danger" title="Hapus Soal">
-                                    <span>🗑️</span> Hapus
+                                <button class="btn-action btn-action-danger btn-action-icon" title="Hapus Soal" aria-label="Hapus">
+                                    <x-ios-icon name="trash" size="14" />
                                 </button>
                             </form>
                         </div>

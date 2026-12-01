@@ -12,15 +12,18 @@
         </div>
         <p class="text-secondary small mb-0">Pantau jalannya ujian, kehadiran peserta, status pengerjaan, dan integritas pelaksanaan CBT secara langsung</p>
     </div>
-    <div class="d-flex align-items-center gap-2">
-        <div class="form-check form-switch m-0 d-inline-flex align-items-center gap-2 user-glass-pill py-1 px-3" style="cursor: pointer;">
-            <input class="form-check-input mt-0" type="checkbox" id="autoRefreshToggle" checked>
-            <label class="form-check-label small fw-semibold text-secondary" for="autoRefreshToggle" style="cursor: pointer;">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <label class="auto-refresh-pill user-glass-pill m-0" for="autoRefreshToggle" style="cursor: pointer;">
+            <span class="form-check form-switch m-0 p-0 d-inline-flex align-items-center" style="min-height: auto;">
+                <input class="form-check-input m-0 monitoring-switch-input" type="checkbox" id="autoRefreshToggle" checked style="cursor: pointer;">
+            </span>
+            <span class="small fw-semibold text-secondary text-nowrap user-select-none">
                 Auto-Refresh (<span id="refreshTimer">15</span>s)
-            </label>
-        </div>
-        <button class="btn btn-sm btn-secondary" onclick="window.location.reload()">
-            <span>🔄</span> Segarkan
+            </span>
+        </label>
+        <button type="button" id="btnManualRefresh" class="btn btn-sm btn-secondary d-inline-flex align-items-center gap-1" style="height: 36px;" onclick="refreshMonitoringData(true)" title="Segarkan Data">
+            <span id="refreshSpinIcon" class="d-inline-flex align-items-center"><x-ios-icon name="refresh" size="16" /></span>
+            <span class="d-none d-sm-inline">Segarkan</span>
         </button>
     </div>
 </div>
@@ -30,49 +33,49 @@
     <div class="col-6 col-lg-3">
         <div class="apple-stat-card p-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <div class="apple-stat-icon mb-0" style="width:38px;height:38px;font-size:1.1rem;background:var(--apple-green-subtle);color:var(--apple-green);">
-                    🟢
+                <div class="ios-squircle ios-tile-green" style="width:42px;height:42px;">
+                    <x-ios-icon name="live" size="21" />
                 </div>
-                <span class="badge bg-success" style="font-size:0.68rem;">Hari Ini</span>
+                <span class="badge bg-success" style="font-size:0.68rem;">Aktif</span>
             </div>
-            <div class="apple-stat-value fs-3">{{ $globalStats['active_exams'] }}</div>
-            <div class="apple-stat-label">Ujian Sedang Berlangsung</div>
+            <div class="apple-stat-value fs-3" id="kpiActiveExams">{{ $globalStats['active_exams'] }}</div>
+            <div class="apple-stat-label">Ujian Berlangsung</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="apple-stat-card p-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <div class="apple-stat-icon mb-0" style="width:38px;height:38px;font-size:1.1rem;background:var(--apple-blue-subtle);color:var(--apple-blue);">
-                    💻
+                <div class="ios-squircle ios-tile-blue" style="width:42px;height:42px;">
+                    <x-ios-icon name="laptop" size="21" />
                 </div>
                 <span class="badge bg-primary" style="font-size:0.68rem;">Online</span>
             </div>
-            <div class="apple-stat-value fs-3">{{ $globalStats['students_online'] }}</div>
-            <div class="apple-stat-label">Siswa Sedang Mengerjakan</div>
+            <div class="apple-stat-value fs-3" id="kpiStudentsOnline">{{ $globalStats['students_online'] }}</div>
+            <div class="apple-stat-label">Sedang Ujian</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="apple-stat-card p-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <div class="apple-stat-icon mb-0" style="width:38px;height:38px;font-size:1.1rem;background:var(--apple-purple-subtle);color:var(--apple-purple);">
-                    🏁
+                <div class="ios-squircle ios-tile-purple" style="width:42px;height:42px;">
+                    <x-ios-icon name="check-circle" size="21" />
                 </div>
                 <span class="badge bg-secondary" style="font-size:0.68rem;">Selesai</span>
             </div>
-            <div class="apple-stat-value fs-3">{{ $globalStats['total_submitted'] }}</div>
-            <div class="apple-stat-label">Total Sesi Terkumpul</div>
+            <div class="apple-stat-value fs-3" id="kpiTotalSubmitted">{{ $globalStats['total_submitted'] }}</div>
+            <div class="apple-stat-label">Terkumpul</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="apple-stat-card p-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <div class="apple-stat-icon mb-0" style="width:38px;height:38px;font-size:1.1rem;background:var(--apple-red-subtle);color:var(--apple-red);">
-                    ⚠️
+                <div class="ios-squircle ios-tile-red" style="width:42px;height:42px;">
+                    <x-ios-icon name="warning" size="21" />
                 </div>
                 <span class="badge bg-danger" style="font-size:0.68rem;">Integritas</span>
             </div>
-            <div class="apple-stat-value fs-3">{{ $globalStats['total_violations'] }}</div>
-            <div class="apple-stat-label">Total Pelanggaran Terdeteksi</div>
+            <div class="apple-stat-value fs-3" id="kpiTotalViolations">{{ $globalStats['total_violations'] }}</div>
+            <div class="apple-stat-label">Pelanggaran</div>
         </div>
     </div>
 </div>
@@ -85,7 +88,7 @@
             <select name="exam_id" id="select_exam" class="form-select" onchange="document.getElementById('examSelectForm').submit()">
                 @forelse($exams as $ex)
                     <option value="{{ $ex->id }}" @selected($selectedExam && $selectedExam->id == $ex->id)>
-                        {{ $ex->isActive() ? '🟢 [AKTIF] ' : ($ex->ends_at < now() ? '⚪ [SELESAI] ' : '🔵 [TERJADWAL] ') }}
+                        {{ $ex->isActive() ? '[AKTIF] ' : ($ex->ends_at < now() ? '[SELESAI] ' : '[TERJADWAL] ') }}
                         {{ $ex->title }} &mdash; {{ $ex->subject }} ({{ $ex->getTargetBadgeLabel() }})
                     </option>
                 @empty
@@ -95,11 +98,11 @@
         </div>
         <div class="col-md-5 d-flex gap-2 justify-content-md-end mt-3 mt-md-auto">
             @if($selectedExam)
-                <a href="{{ route('admin.grades.index', ['exam_id' => $selectedExam->id]) }}" class="btn btn-sm btn-outline-success">
-                    <span>📈</span> Rekap Nilai Ujian
+                <a href="{{ route('admin.grades.index', ['exam_id' => $selectedExam->id]) }}" class="btn btn-sm btn-outline-success" title="Rekap Nilai Ujian">
+                    <x-ios-icon name="chart-bar" size="16" /> <span>Rekap</span>
                 </a>
-                <a href="{{ route('results.admin', ['exam_id' => $selectedExam->id]) }}" class="btn btn-sm btn-outline-primary">
-                    <span>📋</span> Hasil &amp; Rilis
+                <a href="{{ route('results.admin', ['exam_id' => $selectedExam->id]) }}" class="btn btn-sm btn-outline-primary" title="Hasil &amp; Rilis Nilai">
+                    <x-ios-icon name="clipboard" size="16" /> <span>Hasil</span>
                 </a>
             @endif
         </div>
@@ -121,13 +124,13 @@
                 <code class="px-2 py-0 rounded ms-1" style="background:rgba(0,113,227,0.08); color:var(--apple-blue); font-weight:700;">{{ $selectedExam->token }}</code>
             </div>
         </div>
-        <div>
+        <div id="examStatusBadgeWrap">
             @if($selectedExam->isActive())
-                <span class="badge bg-success">🟢 Ujian Sedang Berlangsung</span>
+                <span class="badge bg-success" id="examStatusBadge">🟢 Ujian Sedang Berlangsung</span>
             @elseif($selectedExam->ends_at < now())
-                <span class="badge bg-secondary">⚪ Ujian Telah Selesai</span>
+                <span class="badge bg-secondary" id="examStatusBadge">⚪ Ujian Telah Selesai</span>
             @else
-                <span class="badge bg-info">🔵 Ujian Belum Dimulai</span>
+                <span class="badge bg-info" id="examStatusBadge">🔵 Ujian Belum Dimulai</span>
             @endif
         </div>
     </div>
@@ -141,27 +144,27 @@
         <div class="card p-3 h-100">
             <h6 class="fw-bold mb-2">Statistik Partisipasi &amp; Kehadiran Peserta</h6>
             <div class="row g-2 text-center my-auto">
-                <div class="col-3">
+                <div class="col-6 col-sm-3">
                     <div class="glass-well p-2">
-                        <div class="fs-4 fw-bold text-dark">{{ $stats['total_eligible'] }}</div>
+                        <div class="fs-4 fw-bold text-dark" id="statEligible">{{ $stats['total_eligible'] }}</div>
                         <div class="text-secondary" style="font-size:0.72rem;">Peserta Terdaftar</div>
                     </div>
                 </div>
-                <div class="col-3">
+                <div class="col-6 col-sm-3">
                     <div class="glass-well p-2" style="background:rgba(0,113,227,0.06);">
-                        <div class="fs-4 fw-bold text-primary">{{ $stats['in_progress_count'] }}</div>
+                        <div class="fs-4 fw-bold text-primary" id="statInProgress">{{ $stats['in_progress_count'] }}</div>
                         <div class="text-secondary" style="font-size:0.72rem;">Sedang Mengerjakan</div>
                     </div>
                 </div>
-                <div class="col-3">
+                <div class="col-6 col-sm-3">
                     <div class="glass-well p-2" style="background:rgba(52,199,89,0.06);">
-                        <div class="fs-4 fw-bold text-success">{{ $stats['submitted_count'] }}</div>
+                        <div class="fs-4 fw-bold text-success" id="statSubmitted">{{ $stats['submitted_count'] }}</div>
                         <div class="text-secondary" style="font-size:0.72rem;">Sudah Selesai</div>
                     </div>
                 </div>
-                <div class="col-3">
+                <div class="col-6 col-sm-3">
                     <div class="glass-well p-2">
-                        <div class="fs-4 fw-bold text-muted">{{ $stats['unstarted_count'] }}</div>
+                        <div class="fs-4 fw-bold text-muted" id="statUnstarted">{{ $stats['unstarted_count'] }}</div>
                         <div class="text-secondary" style="font-size:0.72rem;">Belum Mulai</div>
                     </div>
                 </div>
@@ -171,12 +174,12 @@
                 $participationPercent = $stats['total_eligible'] > 0 ? round(($stats['started_count'] / $stats['total_eligible']) * 100) : 0;
             @endphp
             <div class="mt-3">
-                <div class="d-flex justify-content-between small text-secondary mb-1">
-                    <span>Tingkat Kehadiran: <b>{{ $participationPercent }}%</b></span>
-                    <span>{{ $stats['started_count'] }} dari {{ $stats['total_eligible'] }} Siswa Telah Masuk</span>
+                <div class="d-flex justify-content-between small text-secondary mb-1 flex-wrap gap-1">
+                    <span>Tingkat Kehadiran: <b id="statParticipationPercent">{{ $participationPercent }}%</b></span>
+                    <span id="statStartedCountText">{{ $stats['started_count'] }} dari {{ $stats['total_eligible'] }} Siswa Telah Masuk</span>
                 </div>
                 <div class="progress" style="height: 7px; background: rgba(0,0,0,0.06); border-radius: 9999px;">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ $participationPercent }}%; border-radius: 9999px;"></div>
+                    <div class="progress-bar bg-success" id="statParticipationBar" role="progressbar" style="width: {{ $participationPercent }}%; border-radius: 9999px; transition: width 0.35s ease;"></div>
                 </div>
             </div>
         </div>
@@ -188,15 +191,15 @@
             <div class="d-flex flex-column justify-content-between h-100">
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: rgba(0,0,0,0.05) !important;">
                     <span class="small text-secondary">Rata-rata Nilai:</span>
-                    <span class="fw-bold fs-5 text-dark font-monospace">{{ number_format($stats['avg_score'], 2) }}</span>
+                    <span class="fw-bold fs-5 text-dark font-monospace" id="statAvgScore">{{ number_format($stats['avg_score'], 2) }}</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: rgba(0,0,0,0.05) !important;">
                     <span class="small text-secondary">Nilai Tertinggi / Terendah:</span>
-                    <span class="small fw-bold"><span class="text-success">{{ $stats['max_score'] }}</span> / <span class="text-danger">{{ $stats['min_score'] }}</span></span>
+                    <span class="small fw-bold"><span class="text-success" id="statMaxScore">{{ $stats['max_score'] }}</span> / <span class="text-danger" id="statMinScore">{{ $stats['min_score'] }}</span></span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center py-2" style="border-color: rgba(0,0,0,0.05) !important;">
                     <span class="small text-secondary">Pelanggaran / Submit Paksa:</span>
-                    <span class="badge {{ $stats['violations_count'] > 0 ? 'bg-danger' : 'bg-secondary' }}">
+                    <span class="badge {{ $stats['violations_count'] > 0 ? 'bg-danger' : 'bg-secondary' }}" id="statViolationsBadge">
                         {{ $stats['violations_count'] }} / {{ $stats['force_submitted_count'] }}
                     </span>
                 </div>
@@ -238,8 +241,13 @@
         </div>
 
         <div class="col-md-2 d-flex gap-1">
-            <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Cari</button>
-            <a href="{{ route('monitoring.index', ['exam_id' => $selectedExam->id]) }}" class="btn btn-sm btn-secondary">Reset</a>
+            <button type="submit" class="btn btn-sm btn-primary flex-grow-1" title="Cari Siswa">
+                <x-ios-icon name="search" size="15" />
+                <span>Cari</span>
+            </button>
+            <a href="{{ route('monitoring.index', ['exam_id' => $selectedExam->id]) }}" class="btn btn-sm btn-secondary" title="Reset Filter">
+                <x-ios-icon name="refresh" size="15" />
+            </a>
         </div>
     </form>
 
@@ -256,77 +264,19 @@
                     <th class="text-center">Nilai</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse($attempts as $a)
-                <tr>
-                    <td class="text-center text-secondary small fw-bold">{{ $attempts->firstItem() + $loop->index }}</td>
-                    <td>
-                        <div class="fw-bold text-dark">{{ $a->user->name }}</div>
-                        <div class="text-secondary small">NIS: {{ $a->user->student_number ?? '—' }}</div>
-                    </td>
-                    <td>
-                        <span class="badge bg-secondary">{{ $a->user->class_name ?? '—' }}</span>
-                    </td>
-                    <td>
-                        <div class="small fw-semibold">{{ $a->started_at ? $a->started_at->format('H:i:s') : '—' }}</div>
-                        <small class="text-secondary">{{ $a->started_at ? $a->started_at->format('d/m/Y') : '' }}</small>
-                    </td>
-                    <td>
-                        @if($a->submitted_at)
-                            @if($a->force_submitted)
-                                <span class="badge bg-danger">🔴 Dikumpulkan Paksa</span>
-                            @else
-                                <span class="badge bg-success">✓ Selesai ({{ $a->submitted_at->format('H:i') }})</span>
-                            @endif
-                        @else
-                            <span class="badge bg-primary d-inline-flex align-items-center gap-1">
-                                <span class="live-dot live-dot-sm"></span> Mengerjakan
-                            </span>
-                        @endif
-                    </td>
-                    <td>
-                        @if($a->violations > 0)
-                            <div class="d-flex align-items-center gap-1">
-                                <span class="badge bg-danger">⚠️ {{ $a->violations }}x Pelanggaran</span>
-                                @if(!empty($a->violation_log))
-                                    <button type="button" class="btn-action btn-action-danger"
-                                            onclick="showViolationLog('{{ addslashes($a->user->name) }}', {{ json_encode($a->violation_log) }})"
-                                            title="Lihat Rincian Pelanggaran">
-                                        Log
-                                    </button>
-                                @endif
-                            </div>
-                        @else
-                            <span class="badge bg-success">✓ Tertib (0)</span>
-                        @endif
-                    </td>
-                    <td class="text-center">
-                        @if($a->submitted_at)
-                            <span class="badge fs-6 px-3 py-1 bg-primary font-monospace fw-bold">
-                                {{ number_format($a->score, 2) }}
-                            </span>
-                        @else
-                            <span class="text-muted small">—</span>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="7" class="text-center text-muted py-5">
-                        <div style="font-size:2.5rem;">📡</div>
-                        <div class="mt-2">Belum ada aktivitas peserta yang tercatat untuk kriteria ini.</div>
-                    </td>
-                </tr>
-                @endforelse
+            @php
+                $initialRowsHtml = view('monitoring._table_rows', compact('attempts'))->render();
+                $initialPaginationHtml = $attempts->hasPages() ? $attempts->links()->toHtml() : '';
+            @endphp
+            <tbody id="monitoringTableBody">
+                {!! $initialRowsHtml !!}
             </tbody>
         </table>
     </div>
 
-    @if($attempts->hasPages())
-    <div class="mt-3">
-        {{ $attempts->links() }}
+    <div class="mt-3 {{ $attempts->hasPages() ? '' : 'd-none' }}" id="monitoringPagination">
+        {!! $initialPaginationHtml !!}
     </div>
-    @endif
 </div>
 @endif
 
@@ -363,30 +313,168 @@
 
 @push('scripts')
 <script>
-// Auto-Refresh Functionality
-let refreshInterval = 15;
+// Partial Flicker-Free Auto-Refresh Functionality
+const refreshInterval = 15;
 let timerSeconds = refreshInterval;
-let timerElement = document.getElementById('refreshTimer');
-let toggleElement = document.getElementById('autoRefreshToggle');
+let isRefreshing = false;
+let lastTableHash = @json(isset($initialRowsHtml) ? md5($initialRowsHtml) : null);
+let lastPaginationHash = @json(isset($initialPaginationHtml) ? md5($initialPaginationHtml) : null);
+
+const timerElement = document.getElementById('refreshTimer');
+const toggleElement = document.getElementById('autoRefreshToggle');
+const spinIcon = document.getElementById('refreshSpinIcon');
+const manualRefreshBtn = document.getElementById('btnManualRefresh');
+
+// Restore toggle preference if saved
+try {
+    const savedAuto = localStorage.getItem('cbt_monitoring_auto_refresh');
+    if (savedAuto !== null && toggleElement) {
+        toggleElement.checked = (savedAuto === '1');
+    }
+} catch (_) {}
+
+function setTextIfChanged(id, newValue) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const strVal = String(newValue);
+    if (el.textContent.trim() !== strVal) {
+        el.textContent = strVal;
+    }
+}
+
+function updateExamStatusBadge(status) {
+    const badge = document.getElementById('examStatusBadge');
+    if (!badge || !status) return;
+    let cls = 'badge bg-info';
+    let text = '🔵 Ujian Belum Dimulai';
+    if (status === 'active') {
+        cls = 'badge bg-success';
+        text = '🟢 Ujian Sedang Berlangsung';
+    } else if (status === 'ended') {
+        cls = 'badge bg-secondary';
+        text = '⚪ Ujian Telah Selesai';
+    }
+    if (badge.className !== cls) badge.className = cls;
+    if (badge.textContent.trim() !== text) badge.textContent = text;
+}
+
+async function refreshMonitoringData(isManual = false) {
+    if (isRefreshing) return;
+    isRefreshing = true;
+
+    if (spinIcon) spinIcon.classList.add('spin-refresh');
+    if (isManual && manualRefreshBtn) manualRefreshBtn.disabled = true;
+
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('_partial', '1');
+        url.searchParams.set('_t', Date.now().toString());
+
+        const res = await fetch(url.toString(), {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            cache: 'no-store'
+        });
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        // 1. Update Global KPI Cards
+        if (data.globalStats) {
+            setTextIfChanged('kpiActiveExams', data.globalStats.active_exams);
+            setTextIfChanged('kpiStudentsOnline', data.globalStats.students_online);
+            setTextIfChanged('kpiTotalSubmitted', data.globalStats.total_submitted);
+            setTextIfChanged('kpiTotalViolations', data.globalStats.total_violations);
+        }
+
+        // 2. Update Selected Exam Stats & Table
+        if (data.selectedExamId && data.stats) {
+            updateExamStatusBadge(data.examStatus);
+
+            setTextIfChanged('statEligible', data.stats.total_eligible);
+            setTextIfChanged('statInProgress', data.stats.in_progress_count);
+            setTextIfChanged('statSubmitted', data.stats.submitted_count);
+            setTextIfChanged('statUnstarted', data.stats.unstarted_count);
+
+            const pct = data.stats.participation_percent ?? 0;
+            setTextIfChanged('statParticipationPercent', pct + '%');
+            setTextIfChanged('statStartedCountText', `${data.stats.started_count} dari ${data.stats.total_eligible} Siswa Telah Masuk`);
+
+            const bar = document.getElementById('statParticipationBar');
+            if (bar && bar.style.width !== pct + '%') {
+                bar.style.width = pct + '%';
+            }
+
+            setTextIfChanged('statAvgScore', data.stats.avg_score_formatted ?? '0.00');
+            setTextIfChanged('statMaxScore', data.stats.max_score);
+            setTextIfChanged('statMinScore', data.stats.min_score);
+
+            const vBadge = document.getElementById('statViolationsBadge');
+            if (vBadge) {
+                const vText = `${data.stats.violations_count} / ${data.stats.force_submitted_count}`;
+                const vCls = 'badge ' + (data.stats.violations_count > 0 ? 'bg-danger' : 'bg-secondary');
+                if (vBadge.className !== vCls) vBadge.className = vCls;
+                if (vBadge.textContent.trim() !== vText) vBadge.textContent = vText;
+            }
+
+            // 3. Patch Table Body ONLY if content actually changed (zero flicker)
+            const tbody = document.getElementById('monitoringTableBody');
+            if (tbody && typeof data.tableRowsHtml === 'string' && data.tableHash !== lastTableHash) {
+                tbody.innerHTML = data.tableRowsHtml;
+                lastTableHash = data.tableHash;
+            }
+
+            // 4. Patch Pagination ONLY if changed
+            const pagWrap = document.getElementById('monitoringPagination');
+            if (pagWrap && typeof data.paginationHtml === 'string' && data.paginationHash !== lastPaginationHash) {
+                pagWrap.innerHTML = data.paginationHtml;
+                pagWrap.classList.toggle('d-none', data.paginationHtml.trim() === '');
+                lastPaginationHash = data.paginationHash;
+            }
+        }
+    } catch (err) {
+        // Silent fail so UI never flickers or interrupts user; retries on next tick
+        console.warn('Monitoring partial refresh gagal:', err);
+    } finally {
+        isRefreshing = false;
+        timerSeconds = refreshInterval;
+        if (timerElement) timerElement.textContent = timerSeconds;
+        if (spinIcon) spinIcon.classList.remove('spin-refresh');
+        if (manualRefreshBtn) manualRefreshBtn.disabled = false;
+    }
+}
 
 setInterval(function() {
+    if (document.hidden || isRefreshing) return;
     if (toggleElement && toggleElement.checked) {
         timerSeconds--;
-        if (timerElement) timerElement.textContent = timerSeconds;
+        if (timerElement) timerElement.textContent = Math.max(0, timerSeconds);
         if (timerSeconds <= 0) {
-            window.location.reload();
+            refreshMonitoringData(false);
         }
     }
 }, 1000);
 
 if (toggleElement) {
     toggleElement.addEventListener('change', function() {
+        try {
+            localStorage.setItem('cbt_monitoring_auto_refresh', this.checked ? '1' : '0');
+        } catch (_) {}
         if (this.checked) {
             timerSeconds = refreshInterval;
             if (timerElement) timerElement.textContent = timerSeconds;
         }
     });
 }
+
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden && toggleElement && toggleElement.checked) {
+        refreshMonitoringData(false);
+    }
+});
 
 // Show Violation Log Modal
 function showViolationLog(studentName, logs) {
@@ -399,27 +487,57 @@ function showViolationLog(studentName, logs) {
     } else {
         logs.forEach(function(item, idx) {
             const tr = document.createElement('tr');
+
+            const tdNo = document.createElement('td');
+            tdNo.className = 'text-center fw-bold';
+            tdNo.textContent = idx + 1;
+
             let dateStr = '—';
             if (item.at) {
                 const d = new Date(item.at);
                 dateStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             }
-            tr.innerHTML = `
-                <td class="text-center fw-bold">${idx + 1}</td>
-                <td class="small font-monospace">${dateStr}</td>
-                <td class="small text-danger fw-semibold">${item.reason || 'Pelanggaran jendela ujian'}</td>
-            `;
+            const tdTime = document.createElement('td');
+            tdTime.className = 'small font-monospace';
+            tdTime.textContent = dateStr;
+
+            const tdReason = document.createElement('td');
+            tdReason.className = 'small text-danger fw-semibold';
+            tdReason.textContent = item.reason || 'Pelanggaran jendela ujian';
+
+            tr.appendChild(tdNo);
+            tr.appendChild(tdTime);
+            tr.appendChild(tdReason);
             tbody.appendChild(tr);
         });
     }
 
-    const modal = new bootstrap.Modal(document.getElementById('violationModal'));
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('violationModal'));
     modal.show();
 }
 </script>
 @endpush
 
 <style>
+.auto-refresh-pill {
+    height: 36px;
+    padding: 0 14px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.monitoring-switch-input {
+    margin-left: 0 !important;
+    float: none !important;
+    flex-shrink: 0;
+}
+.spin-refresh {
+    animation: spinRefresh 0.7s linear infinite;
+}
+@keyframes spinRefresh {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
 .live-dot {
     width: 8px;
     height: 8px;

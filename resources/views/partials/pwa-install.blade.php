@@ -2,28 +2,28 @@
 
 {{-- Floating Install Banner on Mobile (Discreet, Apple Glass Styled) --}}
 <div id="pwaInstallBanner" class="pwa-install-banner d-none" aria-hidden="true">
-    <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2 gap-sm-3 w-100 min-w-0">
         <div class="pwa-app-icon">
             @if($school->logo_url)
                 <img src="{{ $school->logo_url }}" alt="App Icon" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
             @else
-                🎓
+                <x-ios-icon name="graduationcap" size="22" />
             @endif
         </div>
-        <div class="flex-grow-1 min-w-0">
-            <div class="fw-bold text-dark text-truncate" style="font-size: 0.92rem;">
+        <div class="flex-grow-1 min-w-0" style="min-width: 0; overflow: hidden;">
+            <div class="fw-bold text-dark text-truncate" style="font-size: 0.88rem; line-height: 1.25;">
                 {{ $school->school_name ?: 'CBT ExamBro' }}
             </div>
-            <div class="text-secondary small text-truncate" style="font-size: 0.78rem;">
-                Pasang aplikasi di layar HP (Android &amp; iOS)
+            <div class="text-secondary small text-truncate" style="font-size: 0.75rem; line-height: 1.2;">
+                Aplikasi Layar Utama (Android &amp; iOS)
             </div>
         </div>
-        <div class="d-flex align-items-center gap-1 flex-shrink-0">
-            <button type="button" id="btnPwaInstallAction" class="btn btn-sm btn-primary px-3 py-1 fw-bold shadow-sm" style="height: 32px; font-size: 0.78rem; border-radius: 9999px;">
-                <span>📲</span> Pasang
+        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
+            <button type="button" id="btnPwaInstallAction" class="btn-pwa-install-pill" title="Pasang aplikasi sekarang">
+                <x-ios-icon name="app-install" size="15" /> <span>Pasang</span>
             </button>
-            <button type="button" id="btnPwaDismiss" class="btn btn-sm btn-link text-secondary text-decoration-none p-1" style="font-size: 1.1rem; line-height: 1;" aria-label="Tutup" title="Tutup">
-                ✕
+            <button type="button" id="btnPwaDismiss" class="btn-pwa-close-circle" aria-label="Tutup" title="Tutup">
+                <x-ios-icon name="xmark" size="13" stroke="2.5" />
             </button>
         </div>
     </div>
@@ -90,19 +90,21 @@
 <style>
 .pwa-install-banner {
     position: fixed;
-    bottom: 20px;
-    left: 16px;
-    right: 16px;
-    max-width: 440px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 14px;
+    right: 14px;
+    max-width: 420px;
     margin: 0 auto;
     z-index: 1040;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(28px) saturate(190%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
     border: 1px solid rgba(255, 255, 255, 0.95);
-    border-radius: 18px;
+    border-radius: 20px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.95);
     padding: 10px 14px;
+    box-sizing: border-box;
+    overflow: hidden;
     animation: slideUpPwa 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes slideUpPwa {
@@ -110,19 +112,96 @@
     to { transform: translateY(0); opacity: 1; }
 }
 .pwa-app-icon {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
     background: linear-gradient(135deg, #0a84ff, #0071e3);
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
+    font-size: 1.30rem;
     box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
     flex-shrink: 0;
     overflow: hidden;
 }
+.btn-pwa-install-pill {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #0a84ff 0%, #0071e3 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 3px 10px rgba(0, 113, 227, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+.btn-pwa-install-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(0, 113, 227, 0.45);
+}
+.btn-pwa-install-pill:active {
+    transform: scale(0.96);
+}
+.btn-pwa-close-circle {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    color: #6e6e73;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+}
+.btn-pwa-close-circle:hover {
+    background: rgba(0, 0, 0, 0.14);
+    color: #1d1d1f;
+}
+
+@media (max-width: 380px) {
+    .pwa-install-banner {
+        left: 8px;
+        right: 8px;
+        padding: 8px 10px;
+        border-radius: 16px;
+    }
+    .pwa-app-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1.10rem;
+        border-radius: 9px;
+    }
+    .btn-pwa-install-pill {
+        height: 28px;
+        padding: 0 10px;
+        font-size: 0.74rem;
+    }
+    .btn-pwa-close-circle {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        font-size: 0.75rem;
+    }
+}
+
 @media (display-mode: standalone) {
     .pwa-install-banner, .btn-pwa-install-nav {
         display: none !important;

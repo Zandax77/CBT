@@ -115,8 +115,9 @@
         <p class="text-secondary small mb-0">Atur jadwal, target kelompok peserta (tingkat/jurusan/kelas/umum), token, dan bank soal</p>
     </div>
     <div class="d-flex gap-2">
-        <a class="btn btn-primary" href="{{ route('exams.create') }}">
-            <span>✨</span> Buat Ujian Baru
+        <a class="btn btn-primary" href="{{ route('exams.create') }}" title="Buat Ujian Baru">
+            <x-ios-icon name="plus" size="18" />
+            <span>Buat Ujian</span>
         </a>
     </div>
 </div>
@@ -125,9 +126,11 @@
 @php $activeExams = $exams->filter(fn($e) => $e->isActive()); @endphp
 @if($activeExams->count())
 <div class="mb-4">
-    <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-success px-2 py-1 fs-6">🟢</span>
+            <span class="ios-squircle ios-tile-green" style="width:30px;height:30px;border-radius:9px;">
+                <x-ios-icon name="live" size="16" />
+            </span>
             <h5 class="fw-bold mb-0">Ujian Sedang Berlangsung</h5>
             <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">{{ $activeExams->count() }} Aktif</span>
         </div>
@@ -273,19 +276,22 @@
                         <button type="button" class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 py-2 fw-semibold"
                                 style="border-radius: 10px; font-size: 0.88rem;"
                                 onclick="openParticipantsModal({{ $e->id }}, '{{ addslashes($e->title) }}')">
-                            <span>👥</span> Data &amp; Status Peserta ({{ $e->attempts_count }})
+                            <x-ios-icon name="users" size="17" />
+                            <span>Peserta ({{ $e->attempts_count }})</span>
                         </button>
                         <div class="d-flex gap-2">
                             <a class="btn btn-outline-primary w-100 d-inline-flex align-items-center justify-content-center gap-1 py-1.5"
                                style="border-radius: 10px; font-size: 0.82rem;"
                                href="{{ route('questions.list', $e) }}">
-                                <span>📝</span> Soal ({{ $e->questions()->count() }})
+                                <x-ios-icon name="doc-text" size="16" />
+                                <span>Soal ({{ $e->questions()->count() }})</span>
                             </a>
                             @if(auth()->user()->role === 'admin' || $e->created_by == auth()->id())
                             <a class="btn btn-outline-success w-100 d-inline-flex align-items-center justify-content-center gap-1 py-1.5"
                                style="border-radius: 10px; font-size: 0.82rem;"
                                href="{{ route('results.admin', ['exam_id' => $e->id]) }}">
-                                <span>📊</span> Nilai
+                                <x-ios-icon name="chart-bar" size="16" />
+                                <span>Nilai</span>
                             </a>
                             @endif
                         </div>
@@ -528,17 +534,17 @@
                             </div>
 
                             <div class="d-flex gap-1 justify-content-center mb-2">
-                                <a class="btn btn-sm btn-outline-primary flex-fill d-inline-flex align-items-center justify-content-center gap-1" style="border-radius: 8px; font-size: 0.78rem;" href="{{ route('questions.list', $e) }}">
-                                    <span>📝</span> Soal
+                                <a class="btn btn-sm btn-outline-primary flex-fill d-inline-flex align-items-center justify-content-center gap-1" style="border-radius: 8px; font-size: 0.78rem;" href="{{ route('questions.list', $e) }}" title="Kelola Soal">
+                                    <x-ios-icon name="doc-text" size="15" /> <span>Soal</span>
                                 </a>
                                 <button type="button" class="btn btn-sm btn-primary flex-fill d-inline-flex align-items-center justify-content-center gap-1"
                                         style="border-radius: 8px; font-size: 0.78rem;"
-                                        onclick="openParticipantsModal({{ $e->id }}, '{{ addslashes($e->title) }}')">
-                                    <span>👥</span> Peserta
+                                        onclick="openParticipantsModal({{ $e->id }}, '{{ addslashes($e->title) }}')" title="Status Peserta">
+                                    <x-ios-icon name="users" size="15" /> <span>Peserta</span>
                                 </button>
                                 @if(auth()->user()->role === 'admin' || $e->created_by == auth()->id())
-                                <a class="btn btn-sm btn-outline-success flex-fill d-inline-flex align-items-center justify-content-center gap-1" style="border-radius: 8px; font-size: 0.78rem;" href="{{ route('results.admin', ['exam_id' => $e->id]) }}">
-                                    <span>📊</span> Nilai
+                                <a class="btn btn-sm btn-outline-success flex-fill d-inline-flex align-items-center justify-content-center gap-1" style="border-radius: 8px; font-size: 0.78rem;" href="{{ route('results.admin', ['exam_id' => $e->id]) }}" title="Hasil &amp; Nilai">
+                                    <x-ios-icon name="chart-bar" size="15" /> <span>Nilai</span>
                                 </a>
                                 @endif
                             </div>
@@ -566,8 +572,9 @@
                 <span class="badge bg-secondary">{{ $exams->total() }} total</span>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="submit" class="btn btn-sm btn-outline-danger" id="btnBulkDeleteExams" disabled>
-                    🗑️ Hapus Ujian Terpilih
+                <button type="submit" class="btn btn-sm btn-outline-danger" id="btnBulkDeleteExams" disabled title="Hapus Ujian Terpilih">
+                    <x-ios-icon name="trash" size="15" />
+                    <span>Hapus Terpilih</span>
                 </button>
             </div>
         </div>
@@ -687,24 +694,27 @@
                             <div class="table-action-group justify-content-center">
                                 <button type="button" class="btn-action btn-action-info"
                                         onclick="openParticipantsModal({{ $e->id }}, '{{ addslashes($e->title) }}')"
-                                        title="Lihat data dan status seluruh peserta ujian">
-                                    <span>👥</span> Peserta ({{ $e->attempts_count ?? 0 }})
+                                        title="Peserta Ujian ({{ $e->attempts_count ?? 0 }})">
+                                    <x-ios-icon name="users" size="14" />
+                                    <span>{{ $e->attempts_count ?? 0 }}</span>
                                 </button>
-                                <a class="btn-action btn-action-primary" href="{{ route('questions.list', $e) }}" title="Kelola butir soal">
-                                    <span>📝</span> Soal ({{ $e->questions()->count() }})
+                                <a class="btn-action btn-action-primary" href="{{ route('questions.list', $e) }}" title="Kelola Soal ({{ $e->questions()->count() }})">
+                                    <x-ios-icon name="doc-text" size="14" />
+                                    <span>{{ $e->questions()->count() }}</span>
                                 </a>
-                                <a class="btn-action btn-action-secondary" href="{{ route('exams.edit', $e) }}" title="Edit jadwal dan pengaturan">
-                                    <span>✏️</span> Edit
+                                <a class="btn-action btn-action-secondary btn-action-icon" href="{{ route('exams.edit', $e) }}" title="Edit Ujian" aria-label="Edit">
+                                    <x-ios-icon name="pencil" size="14" />
                                 </a>
                                 @if(auth()->user()->role === 'admin' || $e->created_by == auth()->id())
-                                <a class="btn-action btn-action-success" href="{{ route('results.admin', ['exam_id' => $e->id]) }}" title="Lihat hasil &amp; rilis nilai ujian ini">
-                                    <span>📊</span> Nilai ({{ $e->attempts()->whereNotNull('submitted_at')->count() }})
+                                <a class="btn-action btn-action-success" href="{{ route('results.admin', ['exam_id' => $e->id]) }}" title="Hasil &amp; Nilai ({{ $e->attempts()->whereNotNull('submitted_at')->count() }})">
+                                    <x-ios-icon name="chart-bar" size="14" />
+                                    <span>{{ $e->attempts()->whereNotNull('submitted_at')->count() }}</span>
                                 </a>
                                 @endif
                                 @if(auth()->user()->role === 'admin' || $e->created_by == auth()->id())
-                                <button type="button" class="btn-action btn-action-danger"
-                                        onclick="deleteSingleExam({{ $e->id }}, '{{ addslashes($e->title) }}')" title="Hapus ujian ini">
-                                    <span>🗑️</span> Hapus
+                                <button type="button" class="btn-action btn-action-danger btn-action-icon"
+                                        onclick="deleteSingleExam({{ $e->id }}, '{{ addslashes($e->title) }}')" title="Hapus Ujian" aria-label="Hapus">
+                                    <x-ios-icon name="trash" size="14" />
                                 </button>
                                 @endif
                             </div>

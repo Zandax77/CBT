@@ -97,7 +97,7 @@
 
             <button type="button" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 rounded-pill px-2 px-sm-3 shadow-sm"
                     onclick="openQuestionPalette()" title="Buka Daftar Nomor Soal">
-                <span>📋</span> <span class="d-none d-sm-inline">Daftar Soal</span> (<span class="answered-count-badge">0</span>/{{ $questions->count() }})
+                <x-ios-icon name="grid" size="15" /> <span class="d-none d-sm-inline">Soal</span> (<span class="answered-count-badge">0</span>/{{ $questions->count() }})
             </button>
         </div>
 
@@ -268,33 +268,34 @@
     <div class="d-flex justify-content-between align-items-center gap-1 gap-sm-2 w-100 flex-nowrap">
         {{-- Sisi Kiri: Sebelumnya --}}
         <button type="button" id="btnPrev" class="btn btn-secondary px-2 px-sm-3 py-2 fw-semibold d-flex align-items-center gap-1 shadow-sm flex-shrink-0"
-                onclick="navigateQuestion(-1)">
-            <span>⬅</span> <span class="d-none d-sm-inline">Sebelumnya</span>
+                onclick="navigateQuestion(-1)" title="Soal Sebelumnya">
+            <x-ios-icon name="chevron-left" size="18" /> <span class="d-none d-sm-inline">Prev</span>
         </button>
 
         {{-- Bagian Tengah: Ragu-ragu & Nomor Soal --}}
         <div class="d-flex align-items-center gap-1 gap-sm-2 justify-content-center">
             <button type="button" id="btnDoubt" class="btn btn-outline-warning px-2 px-sm-3 py-2 fw-semibold d-flex align-items-center gap-1 shadow-sm flex-shrink-0"
-                    onclick="toggleDoubtful()" title="Tandai ragu-ragu untuk ditinjau ulang nanti">
-                <span id="doubtIcon">🏳️</span> <span id="doubtLabel" class="d-none d-sm-inline">Ragu-ragu</span>
+                    onclick="toggleDoubtful()" title="Tandai ragu-ragu">
+                <span id="doubtIcon" class="d-inline-flex"><x-ios-icon name="flag" size="17" /></span>
+                <span id="doubtLabel" class="d-none d-sm-inline">Ragu</span>
             </button>
             <button type="button" class="btn btn-outline-primary px-2 px-sm-3 py-2 fw-semibold d-flex align-items-center gap-1 shadow-sm flex-shrink-0"
-                    onclick="openQuestionPalette()" title="Buka daftar nomor soal">
-                <span>📋</span> <span class="d-none d-sm-inline">Nomor</span> Soal
+                    onclick="openQuestionPalette()" title="Daftar Nomor Soal">
+                <x-ios-icon name="grid" size="17" /> <span class="d-none d-sm-inline">Nomor</span>
             </button>
         </div>
 
         {{-- Sisi Kanan: Selanjutnya & Kumpulkan --}}
         <div class="d-flex align-items-center gap-1 flex-shrink-0">
             <button type="button" id="btnNext" class="btn btn-primary px-2 px-sm-3 py-2 fw-semibold d-flex align-items-center gap-1 shadow-sm"
-                    onclick="navigateQuestion(1)">
-                <span class="d-none d-sm-inline">Selanjutnya</span> <span>➡</span>
+                    onclick="navigateQuestion(1)" title="Soal Selanjutnya">
+                <span class="d-none d-sm-inline">Next</span> <x-ios-icon name="chevron-right" size="18" />
             </button>
             <div class="{{ $questions->count() > 1 ? 'd-none' : '' }}" id="submitBtnContainer"
                  style="{{ $questions->count() > 1 ? 'display: none !important;' : '' }}">
                 <button type="button" id="btnSubmitPage" class="btn btn-danger px-2 px-sm-3 py-2 fw-bold d-flex align-items-center gap-1 shadow-sm"
                         onclick="confirmSubmit()" title="Kumpulkan jawaban dan selesaikan ujian">
-                    <span>✓</span> <span class="d-none d-sm-inline">Kumpulkan</span>
+                    <x-ios-icon name="check" size="18" /> <span class="d-none d-sm-inline">Selesai</span>
                 </button>
             </div>
         </div>
@@ -393,19 +394,17 @@ function showQuestion(idx) {
 
     if (nextBtn) {
         if (isLastQuestion) {
-            nextBtn.disabled = true;
-            nextBtn.classList.add('opacity-50');
-            nextBtn.innerHTML = 'Soal Terakhir ⇥';
-            nextBtn.title = 'Anda sudah berada di butir soal terakhir';
+            nextBtn.style.display = 'none';
         } else {
+            nextBtn.style.display = '';
             nextBtn.disabled = false;
             nextBtn.classList.remove('opacity-50');
-            nextBtn.innerHTML = 'Selanjutnya <span>➡</span>';
+            nextBtn.innerHTML = '<span class="d-none d-sm-inline">Selanjutnya</span> <span>➡</span>';
             nextBtn.title = 'Lanjut ke butir soal berikutnya';
         }
     }
 
-    // Tombol kumpulkan jawaban hanya ditampilkan di butir/halaman soal terakhir
+    // Tombol kumpulkan jawaban hanya ditampilkan di butir/halaman soal terakhir menggantikan tombol Selanjutnya
     if (submitBtnContainer) {
         if (isLastQuestion) {
             submitBtnContainer.style.setProperty('display', '', '');
