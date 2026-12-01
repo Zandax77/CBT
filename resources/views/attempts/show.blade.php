@@ -115,6 +115,7 @@
         @if(!$isPairing && !$isMulti)
         <div class="mt-3">
             @foreach($q->options as $key => $value)
+            @php $optImgUrl = $q->optionImageUrl((string) $key); @endphp
             <label class="option-label {{ ($savedAnswer === $key) ? 'selected' : '' }}">
                 <input class="answer-radio"
                        type="radio"
@@ -123,7 +124,15 @@
                        value="{{ $key }}"
                        @checked($savedAnswer === $key)>
                 <span class="option-key">{{ $key }}.</span>
-                <span class="option-label-text">{{ $value }}</span>
+                <div class="option-content flex-grow-1 min-w-0">
+                    @if(trim((string) $value) !== '')
+                        <div class="option-label-text">{{ $value }}</div>
+                    @endif
+                    @if($optImgUrl)
+                        <img src="{{ $optImgUrl }}" alt="Gambar opsi {{ $key }}"
+                             class="option-img {{ trim((string) $value) !== '' ? 'mt-2' : '' }}">
+                    @endif
+                </div>
             </label>
             @endforeach
         </div>
@@ -136,7 +145,10 @@
                 Pilihlah satu atau lebih jawaban yang benar (centang opsi di bawah ini):
             </div>
             @foreach($q->options as $key => $value)
-            @php $isSelected = in_array($key, $savedMulti, true); @endphp
+            @php
+                $isSelected = in_array($key, $savedMulti, true);
+                $optImgUrl  = $q->optionImageUrl((string) $key);
+            @endphp
             <label class="option-label {{ $isSelected ? 'selected' : '' }}">
                 <input class="answer-checkbox"
                        type="checkbox"
@@ -145,7 +157,15 @@
                        value="{{ $key }}"
                        @checked($isSelected)>
                 <span class="option-key">{{ $key }}.</span>
-                <span class="option-label-text">{{ $value }}</span>
+                <div class="option-content flex-grow-1 min-w-0">
+                    @if(trim((string) $value) !== '')
+                        <div class="option-label-text">{{ $value }}</div>
+                    @endif
+                    @if($optImgUrl)
+                        <img src="{{ $optImgUrl }}" alt="Gambar opsi {{ $key }}"
+                             class="option-img {{ trim((string) $value) !== '' ? 'mt-2' : '' }}">
+                    @endif
+                </div>
             </label>
             @endforeach
         </div>

@@ -1336,6 +1336,18 @@ textarea.form-control {
     line-height: 1.5;
 }
 
+.option-img {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    padding: 3px;
+    object-fit: contain;
+    display: block;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
 /* Submit Area Floating Bottom Shelf */
 #submitArea {
     padding: 16px 20px !important;
@@ -1679,6 +1691,10 @@ html, body {
     .q-img {
         max-height: 200px !important;
         margin: 10px 0 !important;
+    }
+
+    .option-img {
+        max-height: 140px !important;
     }
 
     /* Bottom Exam Shelf & Nav */

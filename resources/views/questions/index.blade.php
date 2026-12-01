@@ -194,6 +194,7 @@
                     </td>
                     <td class="text-center fw-bold">{{ $q->weight }}</td>
                     <td class="text-center">
+                        @php $optImgCount = is_array($q->option_images) ? count(array_filter($q->option_images)) : 0; @endphp
                         @if($q->image_path)
                             <img src="{{ Storage::url($q->image_path) }}"
                                  alt="gambar soal"
@@ -206,6 +207,11 @@
                                         style="position:absolute;top:18px;right:18px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:1.1rem;cursor:pointer;">✕</button>
                                 </div>
                             </dialog>
+                            @if($optImgCount > 0)
+                                <div class="mt-1"><span class="badge bg-info-subtle text-info border border-info-subtle" style="font-size:0.68rem;">+{{ $optImgCount }} opsi</span></div>
+                            @endif
+                        @elseif($optImgCount > 0)
+                            <span class="badge bg-info-subtle text-info border border-info-subtle" style="font-size:0.72rem;">{{ $optImgCount }} gbr opsi</span>
                         @else
                             <span class="text-secondary small">—</span>
                         @endif

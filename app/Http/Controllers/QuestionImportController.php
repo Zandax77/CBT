@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Exam;
 use App\Models\Question;
+use App\Support\SpreadsheetHelper;
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -125,8 +126,12 @@ class QuestionImportController extends Controller
         ]);
         $mode = $r->input('mode', 'append'); // default: tambahkan
 
-        $sheet  = IOFactory::load($r->file('file')->getRealPath())->getActiveSheet();
-        $rows   = $sheet->toArray(null, true, true, false);
+        try {
+            $sheet = IOFactory::load($r->file('file')->getRealPath())->getActiveSheet();
+            $rows  = SpreadsheetHelper::readRowsSafe($sheet);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['file' => 'Gagal membaca file Excel: ' . $e->getMessage()]);
+        }
 
         if (count($rows) < 2) {
             return back()->withErrors(['file' => 'Template tidak berisi soal.']);
@@ -301,10 +306,17 @@ class QuestionImportController extends Controller
 
         \DB::transaction(function () use ($exam, $valid, $mode) {
             if ($mode === 'replace') {
-                // Hapus gambar soal lama dari storage
+                // Hapus gambar soal & gambar opsi lama dari storage
                 foreach ($exam->questions as $q) {
                     if ($q->image_path) {
                         \Storage::disk('public')->delete($q->image_path);
+                    }
+                    if (is_array($q->option_images)) {
+                        foreach ($q->option_images as $optImg) {
+                            if ($optImg) {
+                                \Storage::disk('public')->delete($optImg);
+                            }
+                        }
                     }
                 }
                 $exam->questions()->delete();

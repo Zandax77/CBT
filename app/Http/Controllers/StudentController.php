@@ -271,10 +271,16 @@ class StudentController extends Controller
             'file' => ['required', 'file', 'mimes:xlsx,xls', 'max:5120'],
         ]);
 
-        $sheet = IOFactory::load($request->file('file')->getRealPath())
-            ->getActiveSheet();
+        try {
+            $sheet = IOFactory::load($request->file('file')->getRealPath())
+                ->getActiveSheet();
 
-        $rows = $sheet->toArray(null, true, true, false);
+            $rows = \App\Support\SpreadsheetHelper::readRowsSafe($sheet);
+        } catch (\Throwable $e) {
+            return back()->withErrors([
+                'file' => 'Gagal membaca file Excel: ' . $e->getMessage(),
+            ]);
+        }
 
         if (empty($rows) || empty($rows[0])) {
             return back()->withErrors([

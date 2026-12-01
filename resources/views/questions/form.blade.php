@@ -7,7 +7,9 @@
         <h2 class="mb-0 fw-bold">{{ $question->exists ? 'Edit' : 'Tambah' }} Soal</h2>
         <p class="text-secondary small mb-0">{{ $exam->title }} · {{ $exam->subject }}</p>
     </div>
-    <a href="{{ route('questions.list', $exam) }}" class="btn btn-secondary">← Kembali ke Bank Soal</a>
+    <a href="{{ route('questions.list', $exam) }}" class="btn btn-secondary" title="Kembali ke Bank Soal">
+        <x-ios-icon name="chevron-left" size="17" /> <span>Kembali</span>
+    </a>
 </div>
 
 <div class="card p-4 p-md-5">
@@ -70,18 +72,59 @@
 
     {{-- ──────────────── PG & PG_MULTI ──────────────── --}}
     <div id="section-PG" class="type-section glass-well mt-4 p-4">
-        <h6 class="fw-bold mb-3">Pilihan Jawaban (A-E)</h6>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h6 class="fw-bold mb-0">Pilihan Jawaban (A–E)</h6>
+            <small class="text-secondary">Isi teks, sisipkan gambar, atau gabungkan keduanya pada tiap opsi (maks. 2 MB/gambar).</small>
+        </div>
         <div class="row g-3">
             @foreach(['A'=>'opt_a','B'=>'opt_b','C'=>'opt_c','D'=>'opt_d','E'=>'opt_e'] as $key => $field)
-            @php $optVal = old($field, ($question->exists && in_array($question->type, ['PG', 'PG_MULTI'])) ? ($question->options[$key] ?? '') : ''); @endphp
+            @php
+                $suffix      = strtolower($key);
+                $optVal      = old($field, ($question->exists && in_array($question->type, ['PG', 'PG_MULTI'])) ? ($question->options[$key] ?? '') : '');
+                $optImgUrl   = ($question->exists && in_array($question->type, ['PG', 'PG_MULTI'])) ? $question->optionImageUrl($key) : null;
+                $optImgField = "opt_image_{$suffix}";
+                $optRemField = "remove_opt_image_{$suffix}";
+            @endphp
             <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text fw-bold" style="background:rgba(255,255,255,0.7); border-color:rgba(0,0,0,0.1); color:var(--apple-blue);">
-                        {{ $key }}
-                    </span>
-                    <input type="text" name="{{ $field }}" class="form-control"
-                           value="{{ $optVal }}"
-                           placeholder="Opsi {{ $key }}{{ in_array($key,['C','D','E']) ? ' (opsional)' : '' }}">
+                <div class="p-3 rounded-4 border bg-white bg-opacity-75 h-100 d-flex flex-column gap-2" style="border-color: rgba(0,0,0,0.08) !important;">
+                    <div class="input-group">
+                        <span class="input-group-text fw-bold" style="background:rgba(0,113,227,0.08); border-color:rgba(0,0,0,0.1); color:var(--apple-blue);">
+                            {{ $key }}
+                        </span>
+                        <input type="text" name="{{ $field }}" class="form-control"
+                               value="{{ $optVal }}"
+                               placeholder="Teks opsi {{ $key }}{{ in_array($key,['C','D','E']) ? ' (opsional)' : '' }}">
+                    </div>
+
+                    @if($optImgUrl)
+                        <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-light border">
+                            <img src="{{ $optImgUrl }}" alt="Gambar Opsi {{ $key }}"
+                                 style="height: 64px; max-width: 110px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid rgba(0,0,0,0.08);">
+                            <div class="form-check m-0">
+                                <input type="checkbox" name="{{ $optRemField }}" value="1" id="rem_opt_img_{{ $suffix }}" class="form-check-input">
+                                <label for="rem_opt_img_{{ $suffix }}" class="form-check-label text-danger small fw-semibold" style="cursor:pointer;">
+                                    Hapus gambar opsi {{ $key }}
+                                </label>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div>
+                        <label class="form-label small text-secondary fw-semibold mb-1 d-flex align-items-center gap-1" for="opt_img_input_{{ $suffix }}">
+                            <x-ios-icon name="upload" size="13" /> <span>Gambar Opsi {{ $key }} (opsional)</span>
+                        </label>
+                        <input type="file" name="{{ $optImgField }}" id="opt_img_input_{{ $suffix }}"
+                               class="form-control form-control-sm opt-image-input @error($optImgField) is-invalid @enderror"
+                               data-preview="opt_img_preview_{{ $suffix }}"
+                               accept="image/png,image/jpeg,image/gif,image/webp">
+                        @error($optImgField)
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                        <div id="opt_img_preview_{{ $suffix }}" class="mt-2" style="display:none;">
+                            <img src="" alt="Preview Opsi {{ $key }}"
+                                 style="max-height: 96px; max-width: 100%; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid rgba(0,0,0,0.1); padding: 2px;">
+                        </div>
+                    </div>
                 </div>
             </div>
             @endforeach
@@ -194,7 +237,7 @@
 
     <div class="mt-4 pt-3 border-top d-flex gap-2" style="border-color:rgba(0,0,0,0.06) !important;">
         <button class="btn btn-primary px-4" type="submit">
-            <span>💾</span> Simpan Soal
+            <x-ios-icon name="check-circle" size="18" /> <span>Simpan Soal</span>
         </button>
         <a href="{{ route('questions.list', $exam) }}" class="btn btn-secondary px-4">Batal</a>
     </div>
@@ -218,7 +261,7 @@ if (typeSelect) {
     showSection(typeSelect.value);
 }
 
-// Preview gambar
+// Preview gambar soal
 const imageInput = document.getElementById('imageInput');
 if (imageInput) {
     imageInput.addEventListener('change', function() {
@@ -232,6 +275,26 @@ if (imageInput) {
         reader.readAsDataURL(file);
     });
 }
+
+// Preview gambar pada tiap opsi jawaban (A-E)
+document.querySelectorAll('.opt-image-input').forEach(function(input) {
+    input.addEventListener('change', function() {
+        const wrap = document.getElementById(this.dataset.preview);
+        if (!wrap) return;
+        const file = this.files[0];
+        if (!file) {
+            wrap.style.display = 'none';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = wrap.querySelector('img');
+            if (img) img.src = e.target.result;
+            wrap.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    });
+});
 </script>
 @endpush
 @endsection

@@ -72,6 +72,12 @@
                 </span>
                 <span class="ios-launchpad-label">Ubah Sandi</span>
             </a>
+            <button type="button" class="ios-launchpad-item border-0" onclick="if (window.openStudentRulesModal) window.openStudentRulesModal();" title="Baca Peraturan Penggunaan CBT">
+                <span class="ios-squircle ios-tile-teal ios-launchpad-icon">
+                    <x-ios-icon name="shield" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Tata Tertib</span>
+            </button>
         </div>
     </div>
 

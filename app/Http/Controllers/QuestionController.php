@@ -133,11 +133,14 @@ class QuestionController extends Controller
         $data['position'] = $exam->questions()->max('position') + 1;
 
         if ($request->hasFile('image')) {
+            Storage::disk('public')->makeDirectory('questions');
             $data['image_path'] = $request->file('image')->store('questions', 'public');
         }
 
-        $data['options']    = $this->buildOptions($request, $data['type']);
-        $data['answer_key'] = $this->buildAnswerKey($request, $data['type'], $data['options']);
+        $optionImages          = $this->handleOptionImages($request, $data['type']);
+        $data['option_images'] = !empty($optionImages) ? $optionImages : null;
+        $data['options']       = $this->buildOptions($request, $data['type'], $optionImages);
+        $data['answer_key']    = $this->buildAnswerKey($request, $data['type'], $data['options']);
 
         Question::create($data);
 
@@ -163,6 +166,7 @@ class QuestionController extends Controller
 
         // Hapus gambar lama jika ada gambar baru
         if ($request->hasFile('image')) {
+            Storage::disk('public')->makeDirectory('questions');
             if ($question->image_path) {
                 Storage::disk('public')->delete($question->image_path);
             }
@@ -175,8 +179,11 @@ class QuestionController extends Controller
             $data['image_path'] = null;
         }
 
-        $data['options']    = $this->buildOptions($request, $data['type']);
-        $data['answer_key'] = $this->buildAnswerKey($request, $data['type'], $data['options']);
+        $existingOptionImages  = is_array($question->option_images) ? $question->option_images : [];
+        $optionImages          = $this->handleOptionImages($request, $data['type'], $existingOptionImages);
+        $data['option_images'] = !empty($optionImages) ? $optionImages : null;
+        $data['options']       = $this->buildOptions($request, $data['type'], $optionImages);
+        $data['answer_key']    = $this->buildAnswerKey($request, $data['type'], $data['options']);
 
         $question->update($data);
 
@@ -194,6 +201,14 @@ class QuestionController extends Controller
             Storage::disk('public')->delete($question->image_path);
         }
 
+        if (is_array($question->option_images)) {
+            foreach ($question->option_images as $optImgPath) {
+                if ($optImgPath) {
+                    Storage::disk('public')->delete($optImgPath);
+                }
+            }
+        }
+
         $question->delete();
 
         return redirect()->route('questions.list', $exam)
@@ -204,7 +219,7 @@ class QuestionController extends Controller
 
     private function validateQuestion(Request $r): array
     {
-        return $r->validate([
+        $rules = [
             'type'          => 'required|in:PG,PG_MULTI,BENAR_SALAH,MENJODOHKAN',
             'question_text' => 'required|string|max:5000',
             'weight'        => 'required|numeric|min:0.1|max:100',
@@ -224,16 +239,65 @@ class QuestionController extends Controller
             'premise.*'     => 'nullable|string|max:300',
             'pair.*'        => 'nullable|string|max:300',
             'match_key'     => 'nullable|string|max:200',
-        ]);
+        ];
+
+        foreach (['a', 'b', 'c', 'd', 'e'] as $suffix) {
+            $rules["opt_image_{$suffix}"]        = 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048';
+            $rules["remove_opt_image_{$suffix}"] = 'nullable|boolean';
+        }
+
+        return $r->validate($rules);
     }
 
-    private function buildOptions(Request $r, string $type): array
+    /**
+     * Upload, pertahankan, atau hapus gambar pada opsi jawaban PG / PG_MULTI.
+     */
+    private function handleOptionImages(Request $r, string $type, array $existing = []): array
+    {
+        if (!in_array($type, ['PG', 'PG_MULTI'], true)) {
+            foreach ($existing as $path) {
+                if ($path) {
+                    Storage::disk('public')->delete($path);
+                }
+            }
+            return [];
+        }
+
+        $result = [];
+        $map = ['A' => 'a', 'B' => 'b', 'C' => 'c', 'D' => 'd', 'E' => 'e'];
+
+        foreach ($map as $key => $suffix) {
+            $fileField   = "opt_image_{$suffix}";
+            $removeField = "remove_opt_image_{$suffix}";
+            $currentPath = $existing[$key] ?? null;
+
+            if ($r->hasFile($fileField) && $r->file($fileField)->isValid()) {
+                Storage::disk('public')->makeDirectory('questions/options');
+                if ($currentPath) {
+                    Storage::disk('public')->delete($currentPath);
+                }
+                $result[$key] = $r->file($fileField)->store('questions/options', 'public');
+            } elseif ($r->boolean($removeField)) {
+                if ($currentPath) {
+                    Storage::disk('public')->delete($currentPath);
+                }
+            } elseif ($currentPath) {
+                $result[$key] = $currentPath;
+            }
+        }
+
+        return $result;
+    }
+
+    private function buildOptions(Request $r, string $type, array $optionImages = []): array
     {
         if ($type === 'PG' || $type === 'PG_MULTI') {
             $opts = [];
             foreach (['A' => 'opt_a', 'B' => 'opt_b', 'C' => 'opt_c', 'D' => 'opt_d', 'E' => 'opt_e'] as $k => $f) {
-                $val = trim($r->input($f, ''));
-                if ($val !== '') $opts[$k] = $val;
+                $val = trim((string) $r->input($f, ''));
+                if ($val !== '' || !empty($optionImages[$k])) {
+                    $opts[$k] = $val;
+                }
             }
             return $opts;
         }

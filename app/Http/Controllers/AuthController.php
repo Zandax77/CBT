@@ -17,6 +17,11 @@ class AuthController extends Controller {
         }
 
         $r->session()->regenerate();
+
+        if (Auth::user()?->isSiswa()) {
+            $r->session()->flash('show_student_rules', true);
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 
