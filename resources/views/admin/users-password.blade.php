@@ -199,10 +199,10 @@
                         <div class="d-flex flex-column gap-2">
                             <div class="glass-well p-3">
                                 <div class="form-check m-0">
-                                    <input class="form-check-input" type="radio" name="mode" id="singleModeAuto" value="auto" checked onchange="toggleSingleManualInput()">
+                                    <input class="form-check-input" type="radio" name="mode" id="singleModeAuto" value="default" checked onchange="toggleSingleManualInput()">
                                     <label class="form-check-label fw-semibold ms-1" for="singleModeAuto" style="cursor:pointer;">
-                                        Acak Otomatis (8 Karakter)
-                                        <span class="d-block small text-secondary fw-normal">Sistem membuatkan sandi acak yang aman dan menampilkannya setelah reset.</span>
+                                        Password Default (<code>Password123!</code>)
+                                        <span class="d-block small text-secondary fw-normal">Reset cepat ke sandi bawaan sistem <strong>Password123!</strong>.</span>
                                     </label>
                                 </div>
                             </div>
@@ -259,9 +259,9 @@
                         <div class="d-flex flex-column gap-2">
                             <div class="glass-well p-3">
                                 <div class="form-check m-0">
-                                    <input class="form-check-input" type="radio" name="mode" id="bulkModeAuto" value="auto" checked onchange="toggleBulkManualInput()">
+                                    <input class="form-check-input" type="radio" name="mode" id="bulkModeAuto" value="default" checked onchange="toggleBulkManualInput()">
                                     <label class="form-check-label fw-semibold ms-1" for="bulkModeAuto" style="cursor:pointer;">
-                                        Acak Unik Tiap Akun (8 Karakter)
+                                        Password Default (<code>Password123!</code>)
                                     </label>
                                 </div>
                             </div>

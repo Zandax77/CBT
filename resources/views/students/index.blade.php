@@ -214,7 +214,7 @@
     </form>
     <form id="singleResetStudentForm" method="POST" style="display:none;">
         @csrf
-        <input type="hidden" name="mode" value="auto">
+        <input type="hidden" name="mode" value="default">
     </form>
 
     @if($students->hasPages())
@@ -255,7 +255,7 @@ function confirmSingleDelete(id, name) {
 }
 
 function confirmSingleResetStudent(name, actionUrl) {
-    if (confirm('Reset password untuk siswa "' + name + '" ke sandi acak baru?')) {
+    if (confirm('Reset password untuk siswa "' + name + '" menjadi default (Password123!)?')) {
         const form = document.getElementById('singleResetStudentForm');
         form.action = actionUrl;
         form.submit();

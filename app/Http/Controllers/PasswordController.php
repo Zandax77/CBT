@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Hash;
 
 class PasswordController extends Controller
 {
+    public const DEFAULT_RESET_PASSWORD = 'Password123!';
+
     /**
      * Generate password acak 8 karakter yang mudah dibaca (tanpa karakter ambigu 0/O, 1/I/l).
      */
@@ -19,6 +21,20 @@ class PasswordController extends Controller
             $password .= $chars[random_int(0, strlen($chars) - 1)];
         }
         return $password;
+    }
+
+    /**
+     * Tentukan password hasil reset sesuai mode yang dipilih admin.
+     */
+    private function resolveResetPassword(?string $mode, ?string $manualPassword): string
+    {
+        if ($mode === 'manual' && !empty($manualPassword)) {
+            return $manualPassword;
+        }
+        if ($mode === 'auto') {
+            return $this->generateReadablePassword();
+        }
+        return self::DEFAULT_RESET_PASSWORD;
     }
 
     /**
@@ -114,17 +130,15 @@ class PasswordController extends Controller
     public function adminReset(Request $request, User $user)
     {
         $validated = $request->validate([
-            'mode'         => ['nullable', 'in:auto,manual'],
+            'mode'         => ['nullable', 'in:default,auto,manual'],
             'new_password' => ['required_if:mode,manual', 'nullable', 'string', 'min:6'],
         ], [
             'new_password.required_if' => 'Password baru wajib diisi jika memilih mode manual.',
             'new_password.min'         => 'Password baru minimal 6 karakter.',
         ]);
 
-        $mode = $validated['mode'] ?? 'auto';
-        $newPassword = ($mode === 'manual' && !empty($validated['new_password']))
-            ? $validated['new_password']
-            : $this->generateReadablePassword();
+        $mode = $validated['mode'] ?? 'default';
+        $newPassword = $this->resolveResetPassword($mode, $validated['new_password'] ?? null);
 
         $user->password = Hash::make($newPassword);
         $user->plain_password = $user->role === 'admin' ? null : $newPassword;
@@ -149,7 +163,7 @@ class PasswordController extends Controller
         $validated = $request->validate([
             'user_ids'     => ['required', 'array', 'min:1'],
             'user_ids.*'   => ['integer', 'exists:users,id'],
-            'mode'         => ['nullable', 'in:auto,manual'],
+            'mode'         => ['nullable', 'in:default,auto,manual'],
             'new_password' => ['required_if:mode,manual', 'nullable', 'string', 'min:6'],
         ], [
             'user_ids.required'        => 'Pilih minimal 1 akun yang akan direset passwordnya.',
@@ -157,19 +171,16 @@ class PasswordController extends Controller
             'new_password.min'         => 'Password baru minimal 6 karakter.',
         ]);
 
-        $mode = $validated['mode'] ?? 'auto';
+        $mode = $validated['mode'] ?? 'default';
         $manualPassword = $validated['new_password'] ?? null;
-        $sharedHash = ($mode === 'manual' && $manualPassword)
-            ? Hash::make($manualPassword, ['rounds' => 10])
-            : null;
+        $sharedPlain = $mode === 'auto' ? null : $this->resolveResetPassword($mode, $manualPassword);
+        $sharedHash = $sharedPlain !== null ? Hash::make($sharedPlain, ['rounds' => 10]) : null;
 
         $users = User::whereIn('id', $validated['user_ids'])->orderBy('name')->get();
         $credentials = [];
 
         foreach ($users as $user) {
-            $plain = ($mode === 'manual' && $manualPassword)
-                ? $manualPassword
-                : $this->generateReadablePassword();
+            $plain = $sharedPlain ?? $this->generateReadablePassword();
 
             $user->password = $sharedHash ?? Hash::make($plain, ['rounds' => 10]);
             $user->plain_password = $user->role === 'admin' ? null : $plain;
