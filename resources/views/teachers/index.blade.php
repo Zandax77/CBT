@@ -17,7 +17,9 @@
     </div>
 </div>
 
-{{-- Tampilkan kredensial hasil import --}}
+{{-- Tampilkan kredensial hasil reset password atau import --}}
+@include('partials.reset-credentials-alert')
+
 @if(session('import_credentials'))
     <div class="alert alert-warning mb-4 flex-column align-items-start">
         <div class="d-flex align-items-center gap-2 mb-2">
@@ -138,6 +140,10 @@
                             <td><code>{{ $teacher->username }}</code></td>
                             <td class="text-center" style="white-space: nowrap;">
                                 <div class="table-action-group justify-content-center">
+                                    <button type="button" class="btn-action btn-action-warning btn-action-icon"
+                                        onclick='confirmSingleResetTeacher(@json($teacher->name), @json(route("admin.users.password.reset", $teacher)))' title="Reset Password Guru" aria-label="Reset Password">
+                                        <x-ios-icon name="key" size="14" />
+                                    </button>
                                     <a href="{{ route('admin.teachers.edit', $teacher) }}" class="btn-action btn-action-secondary btn-action-icon" title="Edit Data Guru" aria-label="Edit">
                                         <x-ios-icon name="pencil" size="14" />
                                     </a>
@@ -163,10 +169,14 @@
         </div>
     </form>
 
-    {{-- Form Single Delete tersembunyi agar tidak bertabrakan dengan form bulk --}}
+    {{-- Form Single Delete & Reset Password tersembunyi agar tidak bertabrakan dengan form bulk --}}
     <form id="singleDeleteTeacherForm" method="POST" style="display:none;">
         @csrf
         @method('DELETE')
+    </form>
+    <form id="singleResetTeacherForm" method="POST" style="display:none;">
+        @csrf
+        <input type="hidden" name="mode" value="auto">
     </form>
 
     @if($teachers->hasPages())
@@ -202,6 +212,14 @@ function confirmSingleDeleteTeacher(id, name) {
     if (confirm('Yakin menghapus akun guru ' + name + '? Semua ujian yang dibuat beserta riwayat pengerjaannya akan ikut terhapus.')) {
         const form = document.getElementById('singleDeleteTeacherForm');
         form.action = '{{ url("/admin/guru") }}/' + id;
+        form.submit();
+    }
+}
+
+function confirmSingleResetTeacher(name, actionUrl) {
+    if (confirm('Reset password untuk guru "' + name + '" ke sandi acak baru?')) {
+        const form = document.getElementById('singleResetTeacherForm');
+        form.action = actionUrl;
         form.submit();
     }
 }

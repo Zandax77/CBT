@@ -21,7 +21,9 @@
     </div>
 </div>
 
-{{-- Tampilkan kredensial hasil import --}}
+{{-- Tampilkan kredensial hasil reset password atau import --}}
+@include('partials.reset-credentials-alert')
+
 @if(session('import_credentials'))
     <div class="alert alert-warning mb-4 flex-column align-items-start">
         <div class="d-flex align-items-center gap-2 mb-2">
@@ -176,6 +178,10 @@
                                        target="_blank" class="btn-action btn-action-primary btn-action-icon" title="Cetak Kartu Peserta" aria-label="Cetak Kartu">
                                         <x-ios-icon name="printer" size="14" />
                                     </a>
+                                    <button type="button" class="btn-action btn-action-warning btn-action-icon"
+                                        onclick='confirmSingleResetStudent(@json($student->name), @json(route("admin.users.password.reset", $student)))' title="Reset Password Siswa" aria-label="Reset Password">
+                                        <x-ios-icon name="key" size="14" />
+                                    </button>
                                     <a href="{{ route('admin.students.edit', $student) }}" class="btn-action btn-action-secondary btn-action-icon" title="Edit Data Siswa" aria-label="Edit">
                                         <x-ios-icon name="pencil" size="14" />
                                     </a>
@@ -201,10 +207,14 @@
         </div>
     </form>
 
-    {{-- Form Single Delete tersembunyi agar tidak bertabrakan dengan form bulk --}}
+    {{-- Form Single Delete & Reset Password tersembunyi agar tidak bertabrakan dengan form bulk --}}
     <form id="singleDeleteForm" method="POST" style="display:none;">
         @csrf
         @method('DELETE')
+    </form>
+    <form id="singleResetStudentForm" method="POST" style="display:none;">
+        @csrf
+        <input type="hidden" name="mode" value="auto">
     </form>
 
     @if($students->hasPages())
@@ -240,6 +250,14 @@ function confirmSingleDelete(id, name) {
     if (confirm('Yakin ingin menghapus siswa ' + name + '? Seluruh riwayat ujian dan jawabannya akan ikut dihapus.')) {
         const form = document.getElementById('singleDeleteForm');
         form.action = '{{ url("/admin/siswa") }}/' + id;
+        form.submit();
+    }
+}
+
+function confirmSingleResetStudent(name, actionUrl) {
+    if (confirm('Reset password untuk siswa "' + name + '" ke sandi acak baru?')) {
+        const form = document.getElementById('singleResetStudentForm');
+        form.action = actionUrl;
         form.submit();
     }
 }

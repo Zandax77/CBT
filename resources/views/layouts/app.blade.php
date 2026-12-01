@@ -69,7 +69,7 @@
                             </a>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="apple-nav-link dropdown-toggle {{ request()->routeIs('admin.students.*', 'admin.teachers.*') ? 'active' : '' }}"
+                            <a class="apple-nav-link dropdown-toggle {{ request()->routeIs('admin.students.*', 'admin.teachers.*', 'admin.users.password.*') ? 'active' : '' }}"
                                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Pengguna">
                                 <x-ios-icon name="users" size="18" />
                                 <span>Pengguna</span>
@@ -87,6 +87,14 @@
                                        href="{{ route('admin.teachers.index') }}">
                                         <span class="ios-squircle ios-tile-purple" style="width:26px;height:26px;"><x-ios-icon name="graduationcap" size="14" /></span>
                                         <span>Guru</span>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1 opacity-10"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('admin.users.password.*') ? 'active' : '' }}"
+                                       href="{{ route('admin.users.password.index') }}">
+                                        <span class="ios-squircle ios-tile-orange" style="width:26px;height:26px;"><x-ios-icon name="key" size="14" /></span>
+                                        <span>Reset Password</span>
                                     </a>
                                 </li>
                             </ul>
@@ -232,7 +240,9 @@
                         <span class="d-none d-sm-inline">Pasang</span>
                     </button>
                     @auth
-                        <div class="user-glass-pill flex-grow-1 flex-xl-grow-0">
+                        <a href="{{ route('password.edit') }}"
+                           class="user-glass-pill text-decoration-none flex-grow-1 flex-xl-grow-0 {{ request()->routeIs('password.*') ? 'border-primary' : '' }}"
+                           title="Klik untuk ubah password akun Anda">
                             <span class="ios-squircle ios-tile-blue" style="width:22px;height:22px;border-radius:50%;">
                                 <x-ios-icon name="person" size="13" />
                             </span>
@@ -240,7 +250,8 @@
                             <span class="user-role-badge {{ auth()->user()->role === 'kepala_sekolah' ? 'user-role-kepsek' : '' }}">
                                 {{ auth()->user()->role === 'kepala_sekolah' ? 'KEPSEK' : strtoupper(auth()->user()->role) }}
                             </span>
-                        </div>
+                            <x-ios-icon name="key" size="13" class="text-secondary ms-1" />
+                        </a>
                         <form method="post" action="{{ route('logout') }}" class="m-0 flex-shrink-0">
                             @csrf
                             <button class="btn btn-nav-logout btn-outline-danger" title="Keluar dari akun" aria-label="Keluar">

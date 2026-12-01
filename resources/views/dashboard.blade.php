@@ -66,6 +66,12 @@
                 </span>
                 <span class="ios-launchpad-label">Hasil Saya</span>
             </a>
+            <a class="ios-launchpad-item" href="{{ route('password.edit') }}" title="Ubah Password Akun">
+                <span class="ios-squircle ios-tile-slate ios-launchpad-icon">
+                    <x-ios-icon name="lock" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Ubah Sandi</span>
+            </a>
         </div>
     </div>
 
@@ -134,6 +140,12 @@
                     <x-ios-icon name="chart-bar" size="28" />
                 </span>
                 <span class="ios-launchpad-label">Rekap</span>
+            </a>
+            <a class="ios-launchpad-item" href="{{ route('password.edit') }}" title="Ubah Password Akun">
+                <span class="ios-squircle ios-tile-slate ios-launchpad-icon">
+                    <x-ios-icon name="lock" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Ubah Sandi</span>
             </a>
         </div>
     </div>
@@ -323,6 +335,12 @@
             </a>
 
             @if(auth()->user()->role === 'admin')
+                <a class="ios-launchpad-item" href="{{ route('admin.users.password.index') }}" title="Reset Password Akun User">
+                    <span class="ios-squircle ios-tile-orange ios-launchpad-icon">
+                        <x-ios-icon name="key" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Reset Sandi</span>
+                </a>
                 <a class="ios-launchpad-item" href="{{ route('admin.school-settings.edit') }}" title="Pengaturan Identitas Sekolah">
                     <span class="ios-squircle ios-tile-red ios-launchpad-icon">
                         <x-ios-icon name="gear" size="28" />
@@ -330,6 +348,12 @@
                     <span class="ios-launchpad-label">Sekolah</span>
                 </a>
             @endif
+            <a class="ios-launchpad-item" href="{{ route('password.edit') }}" title="Ubah Password Akun Saya">
+                <span class="ios-squircle ios-tile-slate ios-launchpad-icon">
+                    <x-ios-icon name="lock" size="28" />
+                </span>
+                <span class="ios-launchpad-label">Ubah Sandi</span>
+            </a>
         </div>
     </div>
 

@@ -13,6 +13,7 @@ use App\Http\Controllers\GradeExportController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\SchoolSettingController;
 use App\Http\Controllers\ExamMonitoringController;
+use App\Http\Controllers\PasswordController;
 
 Route::get('/', fn () => redirect()->route('login'));
 Route::middleware('guest')->group(function () {
@@ -23,6 +24,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/ubah-password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::post('/ubah-password', [PasswordController::class, 'update'])->name('password.update');
     Route::get('/template-soal.xlsx', [QuestionImportController::class, 'template'])->middleware('role:admin,guru')->name('questions.template');
 
     Route::middleware('role:admin,guru')->group(function () {
@@ -107,6 +110,14 @@ Route::middleware('auth')->group(function () {
             ->name('admin.school-settings.edit');
         Route::post('/admin/pengaturan-sekolah', [SchoolSettingController::class, 'update'])
             ->name('admin.school-settings.update');
+
+        // Reset Password Akun User (hanya admin)
+        Route::get('/admin/reset-password', [PasswordController::class, 'adminIndex'])
+            ->name('admin.users.password.index');
+        Route::post('/admin/reset-password-massal', [PasswordController::class, 'adminBulkReset'])
+            ->name('admin.users.password.bulk_reset');
+        Route::post('/admin/reset-password/{user}', [PasswordController::class, 'adminReset'])
+            ->name('admin.users.password.reset');
     });
 });
 
