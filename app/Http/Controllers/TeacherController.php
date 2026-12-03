@@ -49,17 +49,32 @@ class TeacherController extends Controller
     {
         $query = User::where('role', 'guru');
 
+        if ($request->input('status') === 'pending') {
+            $query->where('is_active', false);
+        } elseif ($request->input('status') === 'active') {
+            $query->where('is_active', true);
+        }
+
         if ($request->filled('q')) {
             $keyword = $request->q;
             $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'like', "%{$keyword}%")
-                  ->orWhere('username', 'like', "%{$keyword}%");
+                  ->orWhere('username', 'like', "%{$keyword}%")
+                  ->orWhere('email', 'like', "%{$keyword}%");
             });
         }
 
-        $teachers = $query->orderBy('name')->paginate(20)->withQueryString();
+        $teachers = $query
+            ->orderBy('is_active')
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('teachers.index', compact('teachers'));
+        $totalCount   = User::where('role', 'guru')->count();
+        $pendingCount = User::where('role', 'guru')->where('is_active', false)->count();
+        $activeCount  = $totalCount - $pendingCount;
+
+        return view('teachers.index', compact('teachers', 'totalCount', 'pendingCount', 'activeCount'));
     }
 
     public function create()
@@ -76,6 +91,7 @@ class TeacherController extends Controller
         ]);
 
         $data['role'] = 'guru';
+        $data['is_active'] = true;
         $data['plain_password'] = $data['password'];
         $data['password'] = Hash::make($data['password']);
 
@@ -169,6 +185,47 @@ class TeacherController extends Controller
 
         return redirect()->route('admin.teachers.index')
             ->with('success', "Sebanyak {$count} akun guru berhasil dihapus.");
+    }
+
+    /**
+     * Aktifkan satu akun guru (menyetujui pendaftaran mandiri atau mengaktifkan kembali).
+     */
+    public function activate(User $guru)
+    {
+        abort_unless($guru->role === 'guru', 404);
+
+        $guru->update(['is_active' => true]);
+
+        return back()->with('success', "Akun guru \"{$guru->name}\" berhasil diaktifkan.");
+    }
+
+    /**
+     * Nonaktifkan satu akun guru.
+     */
+    public function deactivate(User $guru)
+    {
+        abort_unless($guru->role === 'guru', 404);
+
+        $guru->update(['is_active' => false]);
+
+        return back()->with('success', "Akun guru \"{$guru->name}\" berhasil dinonaktifkan.");
+    }
+
+    /**
+     * Aktifkan massal beberapa akun guru sekaligus.
+     */
+    public function bulkActivate(Request $request)
+    {
+        $request->validate([
+            'teacher_ids'   => ['required', 'array', 'min:1'],
+            'teacher_ids.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        $count = User::where('role', 'guru')
+            ->whereIn('id', $request->teacher_ids)
+            ->update(['is_active' => true]);
+
+        return back()->with('success', "Sebanyak {$count} akun guru berhasil diaktifkan.");
     }
 
     /**
@@ -356,6 +413,7 @@ class TeacherController extends Controller
                 'plain_password' => $plainPassword,
                 'password'       => $hashedPassword,
                 'role'           => 'guru',
+                'is_active'      => true,
                 'created_at'     => now(),
                 'updated_at'     => now(),
             ];

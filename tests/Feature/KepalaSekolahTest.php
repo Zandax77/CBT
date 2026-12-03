@@ -33,7 +33,7 @@ class KepalaSekolahTest extends TestCase
             ['username' => 'admin_test'],
             [
                 'name'     => 'Admin Utama',
-                'email'    => 'admin@cbt.local',
+                'email'    => 'admin_test@cbt.local',
                 'password' => 'Password123!',
                 'role'     => 'admin',
             ]
@@ -117,7 +117,8 @@ class KepalaSekolahTest extends TestCase
         $res->assertSee('Monitoring Kegiatan Ujian');
         $res->assertSee('Ujian Matematika Kejuruan');
         $res->assertSee('Ahmad Santoso');
-        $res->assertSee('1x Pelanggaran');
+        $res->assertSee('1x');
+        $res->assertSee('Lihat Rincian Pelanggaran');
     }
 
     public function test_kepala_sekolah_can_view_exam_results_and_export_grades(): void

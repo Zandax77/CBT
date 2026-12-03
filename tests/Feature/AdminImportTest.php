@@ -206,11 +206,12 @@ class AdminImportTest extends TestCase
         $response->assertRedirect(route('questions.list', $exam));
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseHas('questions', [
-            'exam_id'    => $exam->id,
-            'type'       => 'MENJODOHKAN',
-            'answer_key' => 'A:2,B:4,C:1,D:3',
-        ]);
+        $question = \App\Models\Question::where('exam_id', $exam->id)
+            ->where('type', 'MENJODOHKAN')
+            ->first();
+
+        $this->assertNotNull($question);
+        $this->assertEquals('A:2,B:4,C:1,D:3', $question->answer_key);
     }
 
     public function test_import_questions_with_duplicate_numbers_in_excel_renumbers_safely(): void

@@ -72,10 +72,18 @@
                 </div>
             </form>
 
-            <div class="text-center mt-4 pt-3 border-top" style="border-color: rgba(0,0,0,0.06) !important;">
-                <span class="badge text-secondary" style="background: rgba(0,0,0,0.04); font-size: 0.72rem; font-weight: 500;">
-                    🔒 Sistem Ujian Berbasis Komputer Terproteksi
-                </span>
+            <div class="text-center mt-4 pt-3 border-top d-flex flex-column gap-2" style="border-color: rgba(0,0,0,0.06) !important;">
+                <div class="small">
+                    <span class="text-secondary">Guru baru?</span>
+                    <a href="{{ route('register.teacher') }}" class="fw-semibold text-decoration-none ms-1">
+                        Daftar Akun Guru
+                    </a>
+                </div>
+                <div>
+                    <span class="badge text-secondary" style="background: rgba(0,0,0,0.04); font-size: 0.72rem; font-weight: 500;">
+                        🔒 Sistem Ujian Berbasis Komputer Terproteksi
+                    </span>
+                </div>
             </div>
         </div>
     </div>

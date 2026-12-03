@@ -102,13 +102,14 @@ class StudentController extends Controller
         $data['password'] = Hash::make($data['password']);
 
         // Auto-detect tingkat & jurusan dari kelas jika belum diisi
-        if (empty($data['grade_level']) && !empty($data['class_name'])) {
-            $parts = preg_split('/\s+/', trim($data['class_name']));
-            $data['grade_level'] = $parts[0] ?? null;
-        }
-        if (empty($data['major']) && !empty($data['class_name'])) {
-            $parts = preg_split('/\s+/', trim($data['class_name']));
-            $data['major'] = $parts[1] ?? null;
+        if (!empty($data['class_name'])) {
+            $parsedClass = User::parseClassInfo($data['class_name']);
+            if (empty($data['grade_level'])) {
+                $data['grade_level'] = $parsedClass['grade_level'];
+            }
+            if (empty($data['major'])) {
+                $data['major'] = $parsedClass['major'];
+            }
         }
 
         User::create($data);
@@ -151,13 +152,14 @@ class StudentController extends Controller
             $data['password'] = Hash::make($data['password']);
         }
 
-        if (empty($data['grade_level']) && !empty($data['class_name'])) {
-            $parts = preg_split('/\s+/', trim($data['class_name']));
-            $data['grade_level'] = $parts[0] ?? null;
-        }
-        if (empty($data['major']) && !empty($data['class_name'])) {
-            $parts = preg_split('/\s+/', trim($data['class_name']));
-            $data['major'] = $parts[1] ?? null;
+        if (!empty($data['class_name'])) {
+            $parsedClass = User::parseClassInfo($data['class_name']);
+            if (empty($data['grade_level'])) {
+                $data['grade_level'] = $parsedClass['grade_level'];
+            }
+            if (empty($data['major'])) {
+                $data['major'] = $parsedClass['major'];
+            }
         }
 
         $siswa->update($data);
@@ -383,9 +385,9 @@ class StudentController extends Controller
             }
             $hashedPassword = $passwordHashCache[$plainPassword];
 
-            $parts = preg_split('/\s+/', $kelas);
-            $gradeLevel = $parts[0] ?? null;
-            $major = $parts[1] ?? null;
+            $parsedClass = User::parseClassInfo($kelas);
+            $gradeLevel = $parsedClass['grade_level'];
+            $major = $parsedClass['major'];
 
             $valid[] = [
                 'name'           => $nama,

@@ -6,8 +6,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware {
     public function handle(Request $request, Closure $next, ...$roles): Response {
-        if (!$request->user() || !in_array($request->user()->role, $roles, true)) {
+        $user = $request->user();
+        if (!$user || !in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+        if (!$user->isActiveAccount()) {
+            abort(403, 'Akun Anda belum aktif atau dinonaktifkan oleh Admin.');
         }
         return $next($request);
     }

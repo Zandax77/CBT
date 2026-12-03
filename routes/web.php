@@ -19,6 +19,8 @@ Route::get('/', fn () => redirect()->route('login'));
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/daftar-guru', [AuthController::class, 'showTeacherRegister'])->name('register.teacher');
+    Route::post('/daftar-guru', [AuthController::class, 'registerTeacher'])->name('register.teacher.post');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
@@ -31,6 +33,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,guru')->group(function () {
         Route::post('/exams/bulk-destroy', [ExamController::class, 'bulkDestroy'])->name('exams.bulk_destroy');
         Route::get('/exams/{exam}/peserta', [ExamController::class, 'participants'])->name('exams.participants');
+        Route::get('/exams/{exam}/peserta/cetak-kartu', [ExamController::class, 'printParticipantCards'])->name('exams.participants.print_cards');
+        Route::post('/exams/{exam}/peserta/{student}/reset-password', [ExamController::class, 'resetParticipantPassword'])->name('exams.participants.reset_password');
         Route::resource('exams', ExamController::class)->except(['show']);
         Route::get('/exams/{exam}/import', [QuestionImportController::class, 'form'])->name('questions.import.form');
         Route::post('/exams/{exam}/import', [QuestionImportController::class, 'import'])->name('questions.import');
@@ -95,6 +99,9 @@ Route::middleware('auth')->group(function () {
 
         // Pengelolaan guru (hanya admin)
         Route::post('/admin/guru-bulk-destroy', [TeacherController::class, 'bulkDestroy'])->name('admin.teachers.bulk_destroy');
+        Route::post('/admin/guru-aktivasi-massal', [TeacherController::class, 'bulkActivate'])->name('admin.teachers.bulk_activate');
+        Route::post('/admin/guru/{guru}/aktivasi', [TeacherController::class, 'activate'])->name('admin.teachers.activate');
+        Route::post('/admin/guru/{guru}/nonaktifkan', [TeacherController::class, 'deactivate'])->name('admin.teachers.deactivate');
         Route::get('/admin/guru-template.xlsx', [TeacherController::class, 'template'])
             ->name('admin.teachers.template');
 

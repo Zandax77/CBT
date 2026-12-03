@@ -62,8 +62,14 @@
                             <input class="form-control" 
                                    id="target_level"
                                    name="target_level" 
+                                   list="target_level_options"
                                    value="{{ old('target_level', $exam->target_level) }}" 
                                    placeholder="Contoh: X, XI, XII atau 10, 11, 12">
+                            <datalist id="target_level_options">
+                                @foreach(($availableLevels ?? collect()) as $lvl)
+                                    <option value="{{ $lvl }}"></option>
+                                @endforeach
+                            </datalist>
                             <small class="text-secondary">Ujian akan terbuka untuk seluruh kelas di tingkat ini.</small>
                         </div>
 
@@ -73,8 +79,14 @@
                             <input class="form-control" 
                                    id="target_major"
                                    name="target_major" 
+                                   list="target_major_options"
                                    value="{{ old('target_major', $exam->target_major) }}" 
                                    placeholder="Contoh: RPL, TKJ, AKL, IPA, dsb">
+                            <datalist id="target_major_options">
+                                @foreach(($availableMajors ?? collect()) as $mjr)
+                                    <option value="{{ $mjr }}"></option>
+                                @endforeach
+                            </datalist>
                             <small class="text-secondary">Ujian ditujukan khusus program keahlian ini.</small>
                         </div>
 
@@ -84,8 +96,14 @@
                             <input class="form-control" 
                                    id="class_name"
                                    name="class_name" 
+                                   list="target_class_options"
                                    value="{{ old('class_name', $exam->class_name) }}" 
                                    placeholder="Contoh: XI RPL 1 (bisa multiple dipisah koma: XI RPL 1, XI RPL 2)">
+                            <datalist id="target_class_options">
+                                @foreach(($availableClasses ?? collect()) as $cls)
+                                    <option value="{{ $cls }}"></option>
+                                @endforeach
+                            </datalist>
                             <small class="text-secondary">Hanya siswa dengan nama kelas tersebut yang dapat mengakses ujian.</small>
                         </div>
                     </div>

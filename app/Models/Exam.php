@@ -82,16 +82,22 @@ class Exam extends Model {
 
         if ($type === 'tingkat') {
             $targetLevel = strtolower(trim((string) $this->target_level));
-            if ($targetLevel === '') return true;
-            return $this->normalizeLevel($studentLevel) === $this->normalizeLevel($targetLevel);
+            $targetLevels = array_values(array_filter(array_map('trim', explode(',', $targetLevel)), fn($v) => $v !== ''));
+            if (empty($targetLevels)) return true;
+            $normalizedTargets = array_map(fn($lvl) => $this->normalizeLevel($lvl), $targetLevels);
+            return in_array($this->normalizeLevel($studentLevel), $normalizedTargets, true);
         }
 
         if ($type === 'jurusan') {
             $targetMajor = strtolower(trim((string) $this->target_major));
             $targetLevel = strtolower(trim((string) $this->target_level));
 
-            $majorMatch = ($targetMajor === '' || $studentMajor === $targetMajor);
-            $levelMatch = ($targetLevel === '' || $this->normalizeLevel($studentLevel) === $this->normalizeLevel($targetLevel));
+            $targetMajors = array_values(array_filter(array_map('trim', explode(',', $targetMajor)), fn($v) => $v !== ''));
+            $targetLevels = array_values(array_filter(array_map('trim', explode(',', $targetLevel)), fn($v) => $v !== ''));
+
+            $majorMatch = empty($targetMajors) || in_array($studentMajor, $targetMajors, true);
+            $normalizedTargets = array_map(fn($lvl) => $this->normalizeLevel($lvl), $targetLevels);
+            $levelMatch = empty($targetLevels) || in_array($this->normalizeLevel($studentLevel), $normalizedTargets, true);
 
             return $majorMatch && $levelMatch;
         }
@@ -106,13 +112,14 @@ class Exam extends Model {
         return true;
     }
 
-    /** Normalisasi format tingkat (misal X = 10, XI = 11, XII = 12) */
+    /** Normalisasi format tingkat (misal X = 10, XI = 11, XII = 12, XIII = 13) */
     private function normalizeLevel(string $val): string {
+        $cleaned = strtolower(trim((string) preg_replace('/^(?:kelas|kls|tingkat)\s+/i', '', $val)));
         $map = [
-            'x' => '10', 'xi' => '11', 'xii' => '12',
+            'x' => '10', 'xi' => '11', 'xii' => '12', 'xiii' => '13',
             'vii' => '7', 'viii' => '8', 'ix' => '9',
         ];
-        return $map[$val] ?? $val;
+        return $map[$cleaned] ?? $cleaned;
     }
 
     /** Label human-readable untuk target peserta ujian */

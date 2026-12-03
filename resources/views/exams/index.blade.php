@@ -763,12 +763,17 @@
                             </div>
                         </div>
 
-                        <div class="d-flex align-items-center gap-2 ms-auto">
+                        <div class="d-flex align-items-center gap-2 ms-auto flex-wrap">
                             <button type="button" class="btn-white-glass d-inline-flex align-items-center gap-1 shadow-sm"
                                     onclick="reloadParticipantsData()" title="Segarkan Data Peserta">
                                 <span id="refreshIcon">🔄</span>
                                 <span>Refresh</span>
                             </button>
+                            <a href="#" id="btnPrintAllCards" class="btn-white-glass d-inline-flex align-items-center gap-1 shadow-sm text-decoration-none"
+                               target="_blank" title="Cetak Kartu Semua Peserta Ujian">
+                                <span>🪪</span>
+                                <span>Cetak Kartu</span>
+                            </a>
                             <a href="#" id="btnFullParticipantsPage" class="btn-primary-glass d-inline-flex align-items-center gap-1 shadow-sm text-decoration-none"
                                target="_blank" title="Buka Halaman Lengkap di Tab Baru">
                                 <span>↗️</span>
@@ -785,6 +790,9 @@
                 </div>
             </div>
             <div class="modal-body p-4 pt-3">
+                {{-- Alert Kredensial Hasil Reset Password --}}
+                <div id="modalResetAlert" class="alert alert-warning d-none flex-column align-items-start mb-3"></div>
+
                 {{-- Stat Ringkasan Peserta --}}
                 <div class="row g-2 mb-3" id="modalStatsContainer">
                     <div class="col-6 col-md-4 col-lg-2">
@@ -842,7 +850,7 @@
                         <div class="col-md-5">
                             <label class="form-label small fw-semibold mb-1">Cari Peserta:</label>
                             <input type="text" id="modalSearchInput" class="form-control form-control-sm"
-                                   placeholder="Ketik nama siswa atau NIS..." oninput="renderFilteredParticipants()">
+                                   placeholder="Ketik nama, username, atau NIS..." oninput="renderFilteredParticipants()">
                         </div>
                     </div>
                 </div>
@@ -866,6 +874,7 @@
                                 <th>Durasi</th>
                                 <th class="text-center">Nilai</th>
                                 <th class="text-center">Integritas</th>
+                                <th class="text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="modalParticipantsTbody">
@@ -896,6 +905,9 @@
         </div>
     </div>
 </div>
+
+{{-- ── Modal Reset Password Peserta ── --}}
+@include('partials.participant-reset-modal')
 
 @push('scripts')
 <script>
@@ -982,6 +994,9 @@ function openParticipantsModal(examId, examTitle) {
     document.getElementById('modalTableWrap').style.display = 'none';
     document.getElementById('modalFilterStatus').value = '';
     document.getElementById('modalSearchInput').value = '';
+    const resetAlert = document.getElementById('modalResetAlert');
+    if (resetAlert) { resetAlert.classList.add('d-none'); resetAlert.innerHTML = ''; }
+    document.getElementById('btnPrintAllCards').href = '{{ url("/exams") }}/' + examId + '/peserta/cetak-kartu';
     document.getElementById('btnFullParticipantsPage').href = '{{ url("/exams") }}/' + examId + '/peserta';
 
     modal.show();
@@ -1073,9 +1088,10 @@ function renderFilteredParticipants() {
         if (kelas && p.class_name !== kelas) return false;
         if (q) {
             const nameMatch = (p.name || '').toLowerCase().includes(q);
+            const userMatch = (p.username || '').toLowerCase().includes(q);
             const nisMatch  = (p.student_number || '').toLowerCase().includes(q);
             const clsMatch  = (p.class_name || '').toLowerCase().includes(q);
-            if (!nameMatch && !nisMatch && !clsMatch) return false;
+            if (!nameMatch && !userMatch && !nisMatch && !clsMatch) return false;
         }
         return true;
     });
@@ -1084,7 +1100,7 @@ function renderFilteredParticipants() {
     tbody.innerHTML = '';
 
     if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Tidak ada data peserta yang cocok dengan filter saat ini.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Tidak ada data peserta yang cocok dengan filter saat ini.</td></tr>';
         document.getElementById('modalFooterCount').textContent = 'Menampilkan 0 peserta';
         return;
     }
@@ -1110,12 +1126,17 @@ function renderFilteredParticipants() {
             integrityHtml = '<span class="text-secondary small">—</span>';
         }
 
+        const resetUrl = `{{ url("/exams") }}/${activeExamId}/peserta/${p.id}/reset-password`;
+        const cardUrl  = `{{ url("/exams") }}/${activeExamId}/peserta/cetak-kartu?student_id=${p.id}`;
+        const safeName = encodeURIComponent(p.name || '');
+        const safeUser = encodeURIComponent(p.username || '');
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td class="text-center text-secondary small fw-bold">${index + 1}</td>
             <td>
                 <div class="fw-bold text-dark">${escapeHtml(p.name)}</div>
-                <div class="text-secondary small">NIS: ${escapeHtml(p.student_number)}</div>
+                <div class="text-secondary small">Username: <code>${escapeHtml(p.username)}</code> · NIS: ${escapeHtml(p.student_number)}</div>
             </td>
             <td><span class="badge bg-secondary">${escapeHtml(p.class_name)}</span></td>
             <td>${statusBadge}</td>
@@ -1130,6 +1151,19 @@ function renderFilteredParticipants() {
             <td><span class="small">${p.duration || '—'}</span></td>
             <td class="text-center">${p.score !== null ? '<span class="fw-bold text-dark">' + p.score + '</span>' : '<span class="text-secondary small">—</span>'}</td>
             <td class="text-center">${integrityHtml}</td>
+            <td class="text-center">
+                <div class="d-inline-flex align-items-center gap-1">
+                    <button type="button" class="btn btn-sm btn-outline-warning py-0 px-2 fw-semibold" style="font-size:0.75rem;"
+                            onclick="openParticipantResetModal(decodeURIComponent('${safeName}'), decodeURIComponent('${safeUser}'), '${resetUrl}')"
+                            title="Reset Password Siswa">
+                        🔑 Reset
+                    </button>
+                    <a href="${cardUrl}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size:0.75rem;"
+                       title="Cetak Kartu Siswa">
+                        🪪 Kartu
+                    </a>
+                </div>
+            </td>
         `;
         tbody.appendChild(tr);
     });
@@ -1161,6 +1195,78 @@ function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, function(m) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
     });
+}
+
+document.getElementById('participantResetForm')?.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const form = this;
+    const errEl = document.getElementById('pResetError');
+    const btn = document.getElementById('pResetSubmitBtn');
+    if (errEl) { errEl.classList.add('d-none'); errEl.textContent = ''; }
+    if (btn) btn.disabled = true;
+
+    fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: new FormData(form),
+    })
+    .then(async res => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            const msg = data.message || (data.errors ? Object.values(data.errors).flat().join(' ') : 'Gagal mereset password.');
+            throw new Error(msg);
+        }
+        return data;
+    })
+    .then(data => {
+        bootstrap.Modal.getInstance(document.getElementById('participantResetModal'))?.hide();
+        const alertEl = document.getElementById('modalResetAlert');
+        const c = data.credential || {};
+        if (alertEl) {
+            alertEl.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center w-100 gap-2 flex-wrap">
+                    <div>
+                        <strong>🔑 Password baru untuk ${escapeHtml(c.name)} (${escapeHtml(c.class_name || '-')}):</strong>
+                        <div class="mt-1 small">
+                            Username: <code>${escapeHtml(c.username)}</code> ·
+                            Password: <code class="text-danger fw-bold fs-6">${escapeHtml(c.password)}</code>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-dark" onclick="copyModalCred(this)"
+                                data-user="${escapeHtml(c.username)}" data-pwd="${escapeHtml(c.password)}">
+                            📋 Salin
+                        </button>
+                        <button type="button" class="btn-close" onclick="this.closest('#modalResetAlert').classList.add('d-none')"></button>
+                    </div>
+                </div>
+            `;
+            alertEl.classList.remove('d-none');
+            alertEl.classList.add('d-flex');
+        }
+    })
+    .catch(err => {
+        if (errEl) {
+            errEl.textContent = err.message || 'Gagal mereset password.';
+            errEl.classList.remove('d-none');
+        }
+    })
+    .finally(() => {
+        if (btn) btn.disabled = false;
+    });
+});
+
+function copyModalCred(btn) {
+    const text = `Username: ${btn.dataset.user}\nPassword: ${btn.dataset.pwd}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = '✓ Tersalin';
+            setTimeout(() => { btn.textContent = '📋 Salin'; }, 1500);
+        });
+    }
 }
 </script>
 @endpush

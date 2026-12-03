@@ -215,4 +215,151 @@ class ExamParticipantsTest extends TestCase
         $response = $this->actingAs($student)->get(route('exams.participants', $exam));
         $response->assertStatus(403);
     }
+
+    public function test_teacher_can_print_cards_only_for_participants_of_own_exam(): void
+    {
+        $teacher1 = $this->createTeacher('guru_kartu_1');
+        $teacher2 = $this->createTeacher('guru_kartu_2');
+        $inClass = $this->createStudent('Siswa Masuk Target', 'siswa_in', 'X RPL 1', '501');
+        $outClass = $this->createStudent('Siswa Luar Target', 'siswa_out', 'XI RPL 1', '502');
+
+        $exam = Exam::create([
+            'title' => 'Ujian Pemrograman Dasar',
+            'subject' => 'Pemrograman',
+            'target_type' => 'kelas',
+            'class_name' => 'X RPL 1',
+            'starts_at' => now()->subHour(),
+            'ends_at' => now()->addHour(),
+            'duration_minutes' => 60,
+            'token' => 'KARTU1',
+            'is_published' => true,
+            'created_by' => $teacher1->id,
+        ]);
+
+        // Cetak massal peserta ujian milik sendiri berhasil dan tidak menyertakan siswa kelas lain
+        $bulkRes = $this->actingAs($teacher1)->get(route('exams.participants.print_cards', $exam));
+        $bulkRes->assertStatus(200);
+        $bulkRes->assertSee('Siswa Masuk Target');
+        $bulkRes->assertSee('siswa_in');
+        $bulkRes->assertDontSee('Siswa Luar Target');
+        $bulkRes->assertDontSee(route('admin.school-settings.edit'));
+
+        // Cetak satuan untuk peserta ujian milik sendiri berhasil
+        $singleRes = $this->actingAs($teacher1)->get(route('exams.participants.print_cards', [
+            'exam' => $exam,
+            'student_id' => $inClass->id,
+        ]));
+        $singleRes->assertStatus(200);
+        $singleRes->assertSee('Siswa Masuk Target');
+
+        // Ditolak jika mencoba mencetak siswa yang bukan peserta ujian tersebut
+        $outRes = $this->actingAs($teacher1)->get(route('exams.participants.print_cards', [
+            'exam' => $exam,
+            'student_id' => $outClass->id,
+        ]));
+        $outRes->assertStatus(403);
+
+        // Ditolak jika guru lain mencoba mencetak kartu ujian ini
+        $otherTeacherRes = $this->actingAs($teacher2)->get(route('exams.participants.print_cards', $exam));
+        $otherTeacherRes->assertStatus(403);
+    }
+
+    public function test_teacher_can_reset_password_only_for_participants_of_own_exam(): void
+    {
+        $admin = $this->createAdmin();
+        $teacher1 = $this->createTeacher('guru_reset_1');
+        $teacher2 = $this->createTeacher('guru_reset_2');
+        $inClass = $this->createStudent('Siswa Lupa Sandi', 'siswa_lupa', 'X TKJ 1', '601');
+        $outClass = $this->createStudent('Siswa Kelas Lain', 'siswa_lain', 'XII TKJ 1', '602');
+
+        $exam = Exam::create([
+            'title' => 'Ujian Jaringan',
+            'subject' => 'Jaringan',
+            'target_type' => 'kelas',
+            'class_name' => 'X TKJ 1',
+            'starts_at' => now()->subHour(),
+            'ends_at' => now()->addHour(),
+            'duration_minutes' => 60,
+            'token' => 'RESET1',
+            'is_published' => true,
+            'created_by' => $teacher1->id,
+        ]);
+
+        // Reset manual via AJAX JSON oleh guru pemilik ujian
+        $jsonRes = $this->actingAs($teacher1)->postJson(route('exams.participants.reset_password', [$exam, $inClass]), [
+            'mode' => 'manual',
+            'new_password' => 'SandiBaru99',
+        ]);
+        $jsonRes->assertStatus(200)
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('credential.username', 'siswa_lupa')
+            ->assertJsonPath('credential.password', 'SandiBaru99');
+
+        $inClass->refresh();
+        $this->assertEquals('SandiBaru99', $inClass->plain_password);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('SandiBaru99', $inClass->password));
+
+        // Reset default via form POST standar
+        $postRes = $this->actingAs($teacher1)->post(route('exams.participants.reset_password', [$exam, $inClass]), [
+            'mode' => 'default',
+        ]);
+        $postRes->assertRedirect();
+        $postRes->assertSessionHas('reset_credentials');
+
+        $inClass->refresh();
+        $this->assertEquals('Password123!', $inClass->plain_password);
+
+        // Ditolak mereset siswa di luar peserta ujian
+        $this->actingAs($teacher1)->post(route('exams.participants.reset_password', [$exam, $outClass]), [
+            'mode' => 'default',
+        ])->assertStatus(403);
+
+        // Ditolak mereset akun admin atau guru lain
+        $this->actingAs($teacher1)->post(route('exams.participants.reset_password', [$exam, $admin]), [
+            'mode' => 'default',
+        ])->assertStatus(403);
+        $this->actingAs($teacher1)->post(route('exams.participants.reset_password', [$exam, $teacher2]), [
+            'mode' => 'default',
+        ])->assertStatus(403);
+
+        // Ditolak guru lain mereset peserta ujian guru1
+        $this->actingAs($teacher2)->post(route('exams.participants.reset_password', [$exam, $inClass]), [
+            'mode' => 'default',
+        ])->assertStatus(403);
+
+        // Siswa tidak boleh mengakses endpoint reset password
+        $this->actingAs($inClass)->post(route('exams.participants.reset_password', [$exam, $inClass]), [
+            'mode' => 'default',
+        ])->assertStatus(403);
+    }
+
+    public function test_participants_search_includes_username(): void
+    {
+        $teacher = $this->createTeacher('guru_cari');
+        $student1 = $this->createStudent('Andi Wijaya', 'andi_unik_99', 'X RPL 1', '701');
+        $student2 = $this->createStudent('Budi Hartono', 'budi_biasa_11', 'X RPL 1', '702');
+
+        $exam = Exam::create([
+            'title' => 'Ujian Basis Data',
+            'subject' => 'Basis Data',
+            'target_type' => 'kelas',
+            'class_name' => 'X RPL 1',
+            'starts_at' => now()->subHour(),
+            'ends_at' => now()->addHour(),
+            'duration_minutes' => 60,
+            'token' => 'DB2026',
+            'is_published' => true,
+            'created_by' => $teacher->id,
+        ]);
+
+        $res = $this->actingAs($teacher)->json('GET', route('exams.participants', [
+            'exam' => $exam,
+            'q' => 'andi_unik',
+        ]));
+
+        $res->assertStatus(200);
+        $participants = $res->json('participants');
+        $this->assertCount(1, $participants);
+        $this->assertEquals('andi_unik_99', $participants[0]['username']);
+    }
 }

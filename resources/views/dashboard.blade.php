@@ -257,6 +257,23 @@
 
 @else
     {{-- ── 3. Tampilan Admin / Guru ── --}}
+    @if(auth()->user()->role === 'admin' && ($pendingTeachersCount ?? 0) > 0)
+        <div class="alert alert-warning justify-content-between flex-wrap gap-2 mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <span class="ios-squircle ios-tile-orange" style="width:36px;height:36px;">
+                    <x-ios-icon name="graduationcap" size="18" />
+                </span>
+                <div>
+                    <strong>{{ $pendingTeachersCount }} Pendaftaran Akun Guru Menunggu Aktivasi</strong>
+                    <div class="small text-secondary">Guru yang mendaftar mandiri belum bisa login sebelum diaktifkan oleh Admin.</div>
+                </div>
+            </div>
+            <a href="{{ route('admin.teachers.index', ['status' => 'pending']) }}" class="btn btn-sm btn-warning fw-semibold">
+                Tinjau &amp; Aktifkan →
+            </a>
+        </div>
+    @endif
+
     <div class="row g-3 g-md-4 mb-4">
         <div class="col-6 col-md-4">
             <div class="apple-stat-card">

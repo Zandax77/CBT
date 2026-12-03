@@ -84,13 +84,34 @@
     </form>
 </div>
 
-{{-- Filter & Pencarian --}}
+{{-- Filter Status & Pencarian --}}
 <div class="card p-4 mb-4">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @php $activeStatus = request('status', ''); @endphp
+        <a href="{{ route('admin.teachers.index', request()->only(['q'])) }}"
+           class="btn btn-sm {{ $activeStatus === '' ? 'btn-primary' : 'btn-secondary' }}">
+            Semua <span class="badge bg-white text-dark ms-1">{{ $totalCount }}</span>
+        </a>
+        <a href="{{ route('admin.teachers.index', array_merge(request()->only(['q']), ['status' => 'pending'])) }}"
+           class="btn btn-sm {{ $activeStatus === 'pending' ? 'btn-warning text-dark fw-semibold' : 'btn-secondary' }}">
+            <x-ios-icon name="clock" size="14" /> Menunggu Aktivasi
+            <span class="badge {{ $pendingCount > 0 ? 'bg-danger text-white' : 'bg-white text-dark' }} ms-1">{{ $pendingCount }}</span>
+        </a>
+        <a href="{{ route('admin.teachers.index', array_merge(request()->only(['q']), ['status' => 'active'])) }}"
+           class="btn btn-sm {{ $activeStatus === 'active' ? 'btn-success' : 'btn-secondary' }}">
+            <x-ios-icon name="check-circle" size="14" /> Aktif
+            <span class="badge bg-white text-dark ms-1">{{ $activeCount }}</span>
+        </a>
+    </div>
+
     <form method="GET" class="row g-2 align-items-end">
+        @if(request()->filled('status'))
+            <input type="hidden" name="status" value="{{ request('status') }}">
+        @endif
         <div class="col-md-9">
             <label class="form-label small fw-semibold">Cari Guru</label>
             <input type="text" name="q" class="form-control" value="{{ request('q') }}"
-                placeholder="Cari berdasarkan nama atau username...">
+                placeholder="Cari berdasarkan nama, username, atau email...">
         </div>
         <div class="col-md-3 d-flex gap-2">
             <button class="btn btn-primary flex-grow-1" title="Cari"><x-ios-icon name="search" size="16" /> <span>Cari</span></button>
@@ -110,6 +131,10 @@
                 <span class="badge bg-secondary">{{ $teachers->total() }} guru</span>
             </div>
             <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-success" id="btnBulkActivateTeachers" disabled
+                        onclick="submitBulkActivateTeachers()" title="Aktifkan Guru Terpilih">
+                    <x-ios-icon name="check-circle" size="15" /> <span>Aktifkan (<span id="selectedActivateCountTeachers">0</span>)</span>
+                </button>
                 <button type="submit" class="btn btn-sm btn-outline-danger" id="btnBulkDeleteTeachers" disabled title="Hapus Guru Terpilih">
                     <x-ios-icon name="trash" size="15" /> <span>Hapus (<span id="selectedCountTeachers">0</span>)</span>
                 </button>
@@ -126,6 +151,7 @@
                         <th style="width:50px" class="text-center">No.</th>
                         <th>Nama Lengkap</th>
                         <th>Username Login</th>
+                        <th class="text-center">Status Akun</th>
                         <th class="text-center" style="width: 1%; white-space: nowrap;">Aksi</th>
                     </tr>
                 </thead>
@@ -136,10 +162,39 @@
                                 <input type="checkbox" name="teacher_ids[]" value="{{ $teacher->id }}" class="form-check-input teacher-checkbox" onclick="updateBulkDeleteTeachersState()">
                             </td>
                             <td class="text-center text-secondary fw-bold">{{ $teachers->firstItem() + $loop->index }}</td>
-                            <td class="fw-bold text-dark">{{ $teacher->name }}</td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ $teacher->name }}</div>
+                                @if($teacher->email)
+                                    <div class="small text-secondary">{{ $teacher->email }}</div>
+                                @endif
+                            </td>
                             <td><code>{{ $teacher->username }}</code></td>
+                            <td class="text-center">
+                                @if($teacher->isActiveAccount())
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        ✓ Aktif
+                                    </span>
+                                @else
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                        ⏳ Menunggu Aktivasi
+                                    </span>
+                                @endif
+                            </td>
                             <td class="text-center" style="white-space: nowrap;">
                                 <div class="table-action-group justify-content-center">
+                                    @if(!$teacher->isActiveAccount())
+                                        <button type="button" class="btn-action btn-action-success"
+                                            onclick='submitTeacherStatusToggle(@json(route("admin.teachers.activate", $teacher)), @json("Aktifkan akun guru \"" . $teacher->name . "\" sekarang?"))'
+                                            title="Aktifkan Akun Guru" aria-label="Aktifkan">
+                                            <x-ios-icon name="check" size="14" /> <span>Aktifkan</span>
+                                        </button>
+                                    @else
+                                        <button type="button" class="btn-action btn-action-secondary btn-action-icon"
+                                            onclick='submitTeacherStatusToggle(@json(route("admin.teachers.deactivate", $teacher)), @json("Nonaktifkan akun guru \"" . $teacher->name . "\"?"))'
+                                            title="Nonaktifkan Akun Guru" aria-label="Nonaktifkan">
+                                            <x-ios-icon name="xmark" size="14" />
+                                        </button>
+                                    @endif
                                     <button type="button" class="btn-action btn-action-warning btn-action-icon"
                                         onclick='confirmSingleResetTeacher(@json($teacher->name), @json(route("admin.users.password.reset", $teacher)))' title="Reset Password Guru" aria-label="Reset Password">
                                         <x-ios-icon name="key" size="14" />
@@ -156,7 +211,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-5">
+                            <td colspan="6" class="text-center text-muted py-5">
                                 <div class="ios-squircle ios-tile-slate mx-auto mb-2" style="width:48px;height:48px;">
                                     <x-ios-icon name="graduationcap" size="24" />
                                 </div>
@@ -169,7 +224,7 @@
         </div>
     </form>
 
-    {{-- Form Single Delete & Reset Password tersembunyi agar tidak bertabrakan dengan form bulk --}}
+    {{-- Form Single Delete, Toggle Status & Reset Password tersembunyi agar tidak bertabrakan dengan form bulk --}}
     <form id="singleDeleteTeacherForm" method="POST" style="display:none;">
         @csrf
         @method('DELETE')
@@ -177,6 +232,13 @@
     <form id="singleResetTeacherForm" method="POST" style="display:none;">
         @csrf
         <input type="hidden" name="mode" value="default">
+    </form>
+    <form id="singleToggleTeacherActiveForm" method="POST" style="display:none;">
+        @csrf
+    </form>
+    <form id="bulkActivateTeachersForm" method="POST" action="{{ route('admin.teachers.bulk_activate') }}" style="display:none;">
+        @csrf
+        <div id="bulkActivateTeacherInputs"></div>
     </form>
 
     @if($teachers->hasPages())
@@ -199,13 +261,42 @@ function updateBulkDeleteTeachersState() {
     const totalCheckboxes = document.querySelectorAll('.teacher-checkbox');
     const master = document.getElementById('checkAllTeachers');
     const btn = document.getElementById('btnBulkDeleteTeachers');
+    const btnAct = document.getElementById('btnBulkActivateTeachers');
     const countSpan = document.getElementById('selectedCountTeachers');
+    const countActSpan = document.getElementById('selectedActivateCountTeachers');
 
     if (countSpan) countSpan.textContent = checkboxes.length;
+    if (countActSpan) countActSpan.textContent = checkboxes.length;
     if (btn) btn.disabled = checkboxes.length === 0;
+    if (btnAct) btnAct.disabled = checkboxes.length === 0;
     if (master && totalCheckboxes.length > 0) {
         master.checked = checkboxes.length === totalCheckboxes.length;
     }
+}
+
+function submitTeacherStatusToggle(actionUrl, message) {
+    if (confirm(message)) {
+        const form = document.getElementById('singleToggleTeacherActiveForm');
+        form.action = actionUrl;
+        form.submit();
+    }
+}
+
+function submitBulkActivateTeachers() {
+    const checked = document.querySelectorAll('.teacher-checkbox:checked');
+    if (checked.length === 0) return;
+    if (!confirm('Aktifkan ' + checked.length + ' akun guru terpilih?')) return;
+
+    const container = document.getElementById('bulkActivateTeacherInputs');
+    container.innerHTML = '';
+    checked.forEach(cb => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'teacher_ids[]';
+        input.value = cb.value;
+        container.appendChild(input);
+    });
+    document.getElementById('bulkActivateTeachersForm').submit();
 }
 
 function confirmSingleDeleteTeacher(id, name) {

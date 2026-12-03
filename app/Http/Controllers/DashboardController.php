@@ -64,13 +64,14 @@ class DashboardController extends Controller
 
         // Tampilan Admin
         return view('dashboard', [
-            'student'      => false,
-            'isKepsek'     => false,
-            'isGuru'       => false,
-            'exams'        => Exam::latest()->take(10)->get(),
-            'examCount'    => Exam::count(),
-            'userCount'    => User::count(),
-            'attemptCount' => Attempt::count(),
+            'student'              => false,
+            'isKepsek'             => false,
+            'isGuru'               => false,
+            'exams'                => Exam::latest()->take(10)->get(),
+            'examCount'            => Exam::count(),
+            'userCount'            => User::count(),
+            'attemptCount'         => Attempt::count(),
+            'pendingTeachersCount' => User::where('role', 'guru')->where('is_active', false)->count(),
         ]);
     }
 }

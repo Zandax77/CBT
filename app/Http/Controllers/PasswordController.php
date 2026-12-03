@@ -13,7 +13,7 @@ class PasswordController extends Controller
     /**
      * Generate password acak 8 karakter yang mudah dibaca (tanpa karakter ambigu 0/O, 1/I/l).
      */
-    private function generateReadablePassword(): string
+    public static function generateReadablePassword(): string
     {
         $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
         $password = '';
@@ -24,17 +24,31 @@ class PasswordController extends Controller
     }
 
     /**
-     * Tentukan password hasil reset sesuai mode yang dipilih admin.
+     * Tentukan password hasil reset sesuai mode yang dipilih.
      */
-    private function resolveResetPassword(?string $mode, ?string $manualPassword): string
+    public static function resolveResetPassword(?string $mode, ?string $manualPassword): string
     {
         if ($mode === 'manual' && !empty($manualPassword)) {
             return $manualPassword;
         }
         if ($mode === 'auto') {
-            return $this->generateReadablePassword();
+            return self::generateReadablePassword();
         }
         return self::DEFAULT_RESET_PASSWORD;
+    }
+
+    /**
+     * Terapkan reset password pada satu user dan simpan plain_password (kecuali admin).
+     */
+    public static function resetUserPassword(User $user, ?string $mode = 'default', ?string $manualPassword = null): string
+    {
+        $newPassword = self::resolveResetPassword($mode, $manualPassword);
+
+        $user->password = Hash::make($newPassword);
+        $user->plain_password = $user->role === 'admin' ? null : $newPassword;
+        $user->save();
+
+        return $newPassword;
     }
 
     /**
@@ -138,11 +152,7 @@ class PasswordController extends Controller
         ]);
 
         $mode = $validated['mode'] ?? 'default';
-        $newPassword = $this->resolveResetPassword($mode, $validated['new_password'] ?? null);
-
-        $user->password = Hash::make($newPassword);
-        $user->plain_password = $user->role === 'admin' ? null : $newPassword;
-        $user->save();
+        $newPassword = self::resetUserPassword($user, $mode, $validated['new_password'] ?? null);
 
         return back()
             ->with('success', "Password akun \"{$user->name}\" berhasil direset.")
@@ -173,14 +183,14 @@ class PasswordController extends Controller
 
         $mode = $validated['mode'] ?? 'default';
         $manualPassword = $validated['new_password'] ?? null;
-        $sharedPlain = $mode === 'auto' ? null : $this->resolveResetPassword($mode, $manualPassword);
+        $sharedPlain = $mode === 'auto' ? null : self::resolveResetPassword($mode, $manualPassword);
         $sharedHash = $sharedPlain !== null ? Hash::make($sharedPlain, ['rounds' => 10]) : null;
 
         $users = User::whereIn('id', $validated['user_ids'])->orderBy('name')->get();
         $credentials = [];
 
         foreach ($users as $user) {
-            $plain = $sharedPlain ?? $this->generateReadablePassword();
+            $plain = $sharedPlain ?? self::generateReadablePassword();
 
             $user->password = $sharedHash ?? Hash::make($plain, ['rounds' => 10]);
             $user->plain_password = $user->role === 'admin' ? null : $plain;

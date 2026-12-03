@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exam;
+use App\Models\SchoolSetting;
 use App\Models\User;
 use App\Models\Attempt;
 use Illuminate\Http\Request;
@@ -45,7 +46,10 @@ class ExamController extends Controller
 
     public function create()
     {
-        return view('exams.form', ['exam' => new Exam(['target_type' => 'umum'])]);
+        return view('exams.form', array_merge(
+            ['exam' => new Exam(['target_type' => 'umum'])],
+            $this->targetSuggestions()
+        ));
     }
 
     public function store(Request $r)
@@ -72,7 +76,10 @@ class ExamController extends Controller
     public function edit(Exam $exam)
     {
         $this->authorizeExam($exam);
-        return view('exams.form', compact('exam'));
+        return view('exams.form', array_merge(
+            compact('exam'),
+            $this->targetSuggestions()
+        ));
     }
 
     public function update(Request $r, Exam $exam)
@@ -193,19 +200,20 @@ class ExamController extends Controller
     // ── Helpers ────────────────────────────────────────────────────────────────
 
     /**
-     * Tampilkan data dan status seluruh peserta pada ujian tertentu.
+     * Kumpulkan peta siswa peserta ujian (target eligible + siswa yang sudah memiliki attempt).
+     *
+     * @return array{0: \Illuminate\Support\Collection<int, User>, 1: \Illuminate\Support\Collection<int, Attempt>}
      */
-    public function participants(Request $request, Exam $exam)
+    private function resolveExamParticipants(Exam $exam): array
     {
-        $this->authorizeExam($exam);
-
         $allStudents = User::where('role', 'siswa')
             ->orderBy('class_name')
             ->orderBy('name')
             ->get();
 
-        $eligibleStudents = $allStudents->filter(fn($s) => $exam->matchesStudent($s));
-        $studentMap = $eligibleStudents->keyBy('id');
+        $studentMap = $allStudents
+            ->filter(fn ($s) => $exam->matchesStudent($s))
+            ->keyBy('id');
 
         $attempts = Attempt::with('user')
             ->where('exam_id', $exam->id)
@@ -214,10 +222,22 @@ class ExamController extends Controller
 
         // Sertakan juga siswa yang mengerjakan meskipun di luar target awal
         foreach ($attempts as $a) {
-            if ($a->user && !$studentMap->has($a->user_id)) {
+            if ($a->user && $a->user->role === 'siswa' && !$studentMap->has($a->user_id)) {
                 $studentMap->put($a->user_id, $a->user);
             }
         }
+
+        return [$studentMap, $attempts];
+    }
+
+    /**
+     * Tampilkan data dan status seluruh peserta pada ujian tertentu.
+     */
+    public function participants(Request $request, Exam $exam)
+    {
+        $this->authorizeExam($exam);
+
+        [$studentMap, $attempts] = $this->resolveExamParticipants($exam);
 
         $participants = $studentMap->values()->map(function ($student) use ($attempts, $exam) {
             /** @var Attempt|null $attempt */
@@ -246,6 +266,7 @@ class ExamController extends Controller
                 'id'              => $student->id,
                 'attempt_id'      => $attempt?->id,
                 'name'            => $student->name,
+                'username'        => $student->username,
                 'student_number'  => $student->student_number ?: '—',
                 'class_name'      => $student->class_name ?: '—',
                 'status'          => $status,
@@ -275,6 +296,7 @@ class ExamController extends Controller
             $kw = strtolower($request->q);
             $participants = $participants->filter(function ($p) use ($kw) {
                 return str_contains(strtolower($p['name']), $kw)
+                    || str_contains(strtolower($p['username']), $kw)
                     || str_contains(strtolower($p['student_number']), $kw)
                     || str_contains(strtolower($p['class_name']), $kw);
             });
@@ -320,6 +342,85 @@ class ExamController extends Controller
     }
 
     /**
+     * Cetak kartu peserta ujian (satuan via ?student_id= atau massal untuk peserta ujian ini).
+     * Dibatasi hanya untuk admin atau guru pemilik ujian, dan hanya siswa peserta ujian ini.
+     */
+    public function printParticipantCards(Request $request, Exam $exam)
+    {
+        $this->authorizeExam($exam);
+
+        [$studentMap] = $this->resolveExamParticipants($exam);
+
+        if ($request->filled('student_id')) {
+            $student = $studentMap->get((int) $request->query('student_id'));
+            abort_unless($student && $student->role === 'siswa', 403, 'Siswa bukan peserta ujian ini.');
+
+            $students = collect([$student]);
+            $single = true;
+        } else {
+            $students = $studentMap->values();
+            if ($request->filled('kelas')) {
+                $students = $students->where('class_name', $request->kelas)->values();
+            }
+            $single = false;
+        }
+
+        $classes = $studentMap->pluck('class_name')->filter()->unique()->sort()->values();
+
+        return view('students.card-print', [
+            'students' => $students,
+            'classes'  => $classes,
+            'single'   => $single,
+            'setting'  => SchoolSetting::instance(),
+            'exam'     => $exam,
+            'backUrl'  => route('exams.participants', $exam),
+        ]);
+    }
+
+    /**
+     * Reset password satu siswa peserta ujian oleh guru pemilik ujian (atau admin).
+     */
+    public function resetParticipantPassword(Request $request, Exam $exam, User $student)
+    {
+        $this->authorizeExam($exam);
+
+        [$studentMap] = $this->resolveExamParticipants($exam);
+        abort_unless($student->role === 'siswa' && $studentMap->has($student->id), 403, 'Siswa bukan peserta ujian ini.');
+
+        $validated = $request->validate([
+            'mode'         => ['nullable', 'in:default,auto,manual'],
+            'new_password' => ['required_if:mode,manual', 'nullable', 'string', 'min:6'],
+        ], [
+            'new_password.required_if' => 'Password baru wajib diisi jika memilih mode manual.',
+            'new_password.min'         => 'Password baru minimal 6 karakter.',
+        ]);
+
+        $mode = $validated['mode'] ?? 'default';
+        $newPassword = PasswordController::resetUserPassword($student, $mode, $validated['new_password'] ?? null);
+
+        $credential = [
+            'id'         => $student->id,
+            'name'       => $student->name,
+            'username'   => $student->username,
+            'role'       => $student->role,
+            'class_name' => $student->class_name,
+            'password'   => $newPassword,
+        ];
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'ok'         => true,
+                'message'    => "Password akun \"{$student->name}\" berhasil direset.",
+                'credential' => $credential,
+            ]);
+        }
+
+        return back()
+            ->with('success', "Password akun \"{$student->name}\" berhasil direset.")
+            ->with('reset_credentials', [$credential]);
+    }
+
+    /**
      * Otorisasi akses ke ujian.
      * Default: hanya pemilik atau admin.
      */
@@ -332,6 +433,38 @@ class ExamController extends Controller
         $isAdmin = $allowAdmin && $user->role === 'admin';
         $isOwner = $allowOwner && $exam->created_by == $user->id;
         abort_unless($isAdmin || $isOwner, 403, 'Anda tidak punya akses ke ujian ini.');
+    }
+
+    /**
+     * Kumpulkan daftar tingkat, jurusan, dan nama kelas yang tersedia dari data siswa
+     * untuk autocomplete datalist pada form ujian.
+     */
+    private function targetSuggestions(): array
+    {
+        $students = User::where('role', 'siswa')
+            ->select('class_name', 'grade_level', 'major')
+            ->get();
+
+        $availableLevels = $students->map(fn ($s) => $s->getResolvedGradeLevel())
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        $availableMajors = $students->map(fn ($s) => $s->getResolvedMajor())
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        $availableClasses = $students->pluck('class_name')
+            ->filter()
+            ->map(fn ($c) => trim((string) $c))
+            ->unique()
+            ->sort()
+            ->values();
+
+        return compact('availableLevels', 'availableMajors', 'availableClasses');
     }
 
     private function validateData(Request $r): array

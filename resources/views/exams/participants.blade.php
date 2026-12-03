@@ -28,6 +28,9 @@
     70%  { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 113, 227, 0); }
     100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 113, 227, 0); }
 }
+@media print {
+    .no-print { display: none !important; }
+}
 </style>
 
 {{-- ── Header Navigasi & Judul ── --}}
@@ -53,7 +56,11 @@
             Mata Pelajaran: <b>{{ $exam->subject }}</b> · Jadwal: <b>{{ $exam->starts_at->format('d/m/Y H:i') }} - {{ $exam->ends_at->format('H:i') }} WIB</b> · Token: <code>{{ $exam->token }}</code>
         </p>
     </div>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2 flex-wrap no-print">
+        <a href="{{ route('exams.participants.print_cards', array_filter(['exam' => $exam, 'kelas' => request('kelas')])) }}"
+           target="_blank" class="btn btn-sm btn-outline-primary">
+            🪪 Cetak Kartu{{ request('kelas') ? ' (' . request('kelas') . ')' : ' Semua' }}
+        </a>
         <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
             🖨️ Cetak / PDF
         </button>
@@ -62,6 +69,15 @@
         </button>
     </div>
 </div>
+
+{{-- Hasil Reset Password Baru --}}
+@include('partials.reset-credentials-alert')
+
+@if($errors->any())
+    <div class="alert alert-danger small mb-4">
+        {{ $errors->first() }}
+    </div>
+@endif
 
 {{-- ── Ringkasan Kartu Statistik Peserta ── --}}
 <div class="row g-3 mb-4">
@@ -139,7 +155,7 @@
 
         <div class="col-md-4">
             <label class="form-label small fw-semibold mb-1">Cari Peserta</label>
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Nama / NIS / Kelas...">
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Nama / Username / NIS / Kelas...">
         </div>
 
         <div class="col-md-2 d-flex gap-1 align-self-end">
@@ -161,6 +177,7 @@
                     <th>Durasi Pengerjaan</th>
                     <th class="text-center">Nilai</th>
                     <th class="text-center">Integritas</th>
+                    <th class="text-center no-print">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -169,7 +186,9 @@
                     <td class="text-center text-secondary small fw-bold">{{ $loop->iteration }}</td>
                     <td>
                         <div class="fw-bold text-dark">{{ $p['name'] }}</div>
-                        <div class="text-secondary small">NIS: {{ $p['student_number'] }}</div>
+                        <div class="text-secondary small">
+                            Username: <code>{{ $p['username'] }}</code> · NIS: {{ $p['student_number'] }}
+                        </div>
                     </td>
                     <td>
                         <span class="badge bg-secondary">{{ $p['class_name'] }}</span>
@@ -218,10 +237,28 @@
                             <span class="badge bg-success-subtle text-success border border-success-subtle">✓ Tertib</span>
                         @endif
                     </td>
+                    <td class="text-center no-print">
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-warning py-0 px-2 fw-semibold"
+                                    style="font-size:0.75rem;"
+                                    title="Reset Password Siswa"
+                                    onclick='openParticipantResetModal(@json($p["name"]), @json($p["username"]), @json(route("exams.participants.reset_password", [$exam, $p["id"]])))'>
+                                🔑 Reset
+                            </button>
+                            <a href="{{ route('exams.participants.print_cards', ['exam' => $exam, 'student_id' => $p['id']]) }}"
+                               target="_blank"
+                               class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold"
+                               style="font-size:0.75rem;"
+                               title="Cetak Kartu Siswa">
+                                🪪 Kartu
+                            </a>
+                        </div>
+                    </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="text-center text-muted py-4">
+                    <td colspan="10" class="text-center text-muted py-4">
                         Tidak ada peserta yang cocok dengan kriteria filter saat ini.
                     </td>
                 </tr>
@@ -248,6 +285,9 @@
         </div>
     </div>
 </div>
+
+{{-- ── Modal Reset Password Peserta ── --}}
+@include('partials.participant-reset-modal')
 
 @push('scripts')
 <script>

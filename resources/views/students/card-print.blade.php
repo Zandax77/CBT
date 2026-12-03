@@ -290,7 +290,13 @@
         @endif
         <div>
             <div class="brand">{{ $setting->school_name }}</div>
-            <div class="sub">Cetak Kartu Siswa</div>
+            <div class="sub">
+                @isset($exam)
+                    Cetak Kartu Peserta — {{ $exam->title }}
+                @else
+                    Cetak Kartu Siswa
+                @endisset
+            </div>
         </div>
     </div>
     <div class="ctrls">
@@ -304,8 +310,10 @@
             </select>
         </form>
         @endif
-        <a href="{{ url()->previous() }}" class="btn btn-ghost">← Kembali</a>
-        <a href="{{ route('admin.school-settings.edit') }}" class="btn btn-ghost">⚙️ Pengaturan</a>
+        <a href="{{ $backUrl ?? url()->previous() }}" class="btn btn-ghost">← Kembali</a>
+        @if(auth()->user()?->role === 'admin')
+            <a href="{{ route('admin.school-settings.edit') }}" class="btn btn-ghost">⚙️ Pengaturan</a>
+        @endif
         <button onclick="window.print()" class="btn btn-print">🖨️ Cetak / PDF</button>
     </div>
 </div>
