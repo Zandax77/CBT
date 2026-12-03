@@ -406,6 +406,15 @@
                 <span class="ios-launchpad-label">Template</span>
             </a>
 
+            @if(auth()->user()->role === 'guru')
+                <a class="ios-launchpad-item" href="{{ route('teacher.guide') }}" title="Petunjuk Lengkap Penggunaan Aplikasi untuk Guru">
+                    <span class="ios-squircle ios-tile-indigo ios-launchpad-icon">
+                        <x-ios-icon name="info" size="28" />
+                    </span>
+                    <span class="ios-launchpad-label">Petunjuk</span>
+                </a>
+            @endif
+
             @if(auth()->user()->role === 'admin')
                 <a class="ios-launchpad-item" href="{{ route('admin.users.password.index') }}" title="Reset Password Akun User">
                     <span class="ios-squircle ios-tile-orange ios-launchpad-icon">

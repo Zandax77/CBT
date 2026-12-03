@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/template-soal.xlsx', [QuestionImportController::class, 'template'])->middleware('role:admin,guru')->name('questions.template');
 
     Route::middleware('role:admin,guru')->group(function () {
+        Route::view('/petunjuk-guru', 'guides.teacher')->name('teacher.guide');
         Route::post('/exams/bulk-destroy', [ExamController::class, 'bulkDestroy'])->name('exams.bulk_destroy');
         Route::get('/exams/{exam}/peserta', [ExamController::class, 'participants'])->name('exams.participants');
         Route::get('/exams/{exam}/peserta/cetak-kartu', [ExamController::class, 'printParticipantCards'])->name('exams.participants.print_cards');

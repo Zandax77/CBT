@@ -208,6 +208,13 @@
                                 </li>
                             </ul>
                         </li>
+                        <li class="nav-item">
+                            <a class="apple-nav-link {{ request()->routeIs('teacher.guide') ? 'active' : '' }}"
+                               href="{{ route('teacher.guide') }}" title="Petunjuk Penggunaan Aplikasi">
+                                <x-ios-icon name="info" size="18" />
+                                <span>Petunjuk</span>
+                            </a>
+                        </li>
                     @endif
                     @if(auth()->user()->role === 'siswa')
                         <li class="nav-item">
