@@ -14,10 +14,12 @@ class DashboardController extends Controller
         $role = $r->user()->role;
 
         if ($role === 'siswa') {
+            $user = $r->user();
+
             return view('dashboard', [
-                'exams'        => Exam::where('is_published', true)->orderBy('starts_at')->get(),
-                'attemptCount' => Attempt::where('user_id', $r->user()->id)->count(),
-                'student'      => true,
+                'exams'        => Exam::activeForStudent($user),
+                'attemptCount' => Attempt::where('user_id', $user->id)->whereNotNull('submitted_at')->count(),
+                'student'      => $user,
                 'isKepsek'     => false,
             ]);
         }

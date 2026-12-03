@@ -14,14 +14,7 @@ class AttemptController extends Controller
     {
         $user      = $r->user();
         $userClass = $user->class_name; // kelas siswa yang login
-
-        $allActiveExams = Exam::where('is_published', true)
-            ->where('starts_at', '<=', now())
-            ->where('ends_at', '>', now())
-            ->get();
-
-        // Filter sesuai target kelompok kelas/tingkat/jurusan/umum
-        $exams = $allActiveExams->filter(fn ($exam) => $exam->matchesStudent($user));
+        $exams     = Exam::activeForStudent($user);
 
         return view('attempts.index', compact('exams', 'userClass'));
     }

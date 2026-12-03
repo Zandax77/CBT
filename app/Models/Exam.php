@@ -45,6 +45,21 @@ class Exam extends Model {
             && $this->ends_at   >= $now;
     }
 
+    /**
+     * Ambil daftar ujian yang sedang aktif dan sesuai dengan target siswa tertentu.
+     */
+    public static function activeForStudent(User $student): \Illuminate\Support\Collection {
+        $now = now();
+
+        return self::where('is_published', true)
+            ->where('starts_at', '<=', $now)
+            ->where('ends_at', '>', $now)
+            ->orderBy('starts_at')
+            ->get()
+            ->filter(fn (self $exam) => $exam->matchesStudent($student))
+            ->values();
+    }
+
     /** Apakah token ujian sudah kedaluwarsa berdasarkan masa aktifnya. */
     public function isTokenExpired(): bool {
         if (!$this->token_expires_at) {

@@ -81,6 +81,55 @@
         </div>
     </div>
 
+    {{-- Daftar Ujian Aktif Sesuai Kelas Siswa --}}
+    <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="fw-bold mb-0">Ujian Aktif untuk Kelas Anda</h5>
+                @if($student->class_name)
+                    <span class="badge bg-primary">{{ $student->class_name }}</span>
+                @endif
+            </div>
+            <a href="{{ route('attempts.index') }}" class="btn btn-sm btn-secondary">Buka Daftar Ujian →</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nama Ujian</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Target</th>
+                        <th>Batas Waktu</th>
+                        <th>Durasi</th>
+                        <th>Status</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($exams as $exam)
+                        <tr>
+                            <td class="fw-semibold">{{ $exam->title }}</td>
+                            <td><span class="badge bg-info">{{ $exam->subject }}</span></td>
+                            <td><span class="badge bg-secondary">{{ $exam->getTargetBadgeLabel() }}</span></td>
+                            <td class="small text-secondary">{{ $exam->ends_at->format('d/m/Y H:i') }} WIB</td>
+                            <td class="small">{{ $exam->duration_minutes }} menit</td>
+                            <td><span class="badge bg-success">Aktif</span></td>
+                            <td class="text-end">
+                                <a href="{{ route('attempts.index') }}" class="btn btn-sm btn-primary">Mulai →</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                Tidak ada ujian aktif untuk kelas Anda saat ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 @elseif($isKepsek ?? false)
     {{-- ── 2. Tampilan Kepala Sekolah (Executive Overview & Monitoring) ── --}}
     <div class="row g-3 mb-4">
